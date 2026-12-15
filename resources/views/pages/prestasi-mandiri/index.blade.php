@@ -280,11 +280,16 @@
                             selectedIds.clear();
                             syncBulkUI();
 
-                            if (window.LaravelDataTables && window.LaravelDataTables['prestasimandiri-table']) {
-                                window.LaravelDataTables['prestasimandiri-table'].ajax.reload(null, false);
-                            } else {
-                                $('#prestasimandiri-table').DataTable().ajax.reload(null, false);
-                            }
+                            const dt = (window.LaravelDataTables && window.LaravelDataTables['prestasimandiri-table'])
+                                ? window.LaravelDataTables['prestasimandiri-table']
+                                : $('#prestasimandiri-table').DataTable();
+
+                            dt.ajax.reload(function () {
+                                const info = dt.page.info();
+                                if (info.recordsDisplay > 0 && info.page >= info.pages) {
+                                    dt.page(Math.max(0, info.pages - 1)).draw(false);
+                                }
+                            }, false);
 
                             Swal.fire({
                                 icon: 'success',
