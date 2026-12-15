@@ -37,6 +37,36 @@
       </li>
     @endif
 
+    <!-- Beasiswa (Non-WD1 Roles) -->
+    @if(!auth()->user()->isWadek1())
+    @php
+      $currentBeasiswaJenis = request()->route('jenis');
+      $isBeasiswaRoute = request()->routeIs('beasiswa.*');
+    @endphp
+    <li class="nav-item">
+      <a class="nav-link {{ $isBeasiswaRoute ? '' : 'collapsed' }}" data-bs-target="#beasiswa-nav" data-bs-toggle="collapse" href="#">
+        <i class="bi bi-cash-coin"></i><span>Beasiswa</span><i class="bi bi-chevron-down ms-auto"></i>
+      </a>
+      <ul id="beasiswa-nav" class="nav-content collapse {{ $isBeasiswaRoute ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
+        <li>
+          <a href="{{ route('beasiswa.index', ['jenis' => 'baznas']) }}" class="{{ $isBeasiswaRoute && $currentBeasiswaJenis === 'baznas' ? 'active' : '' }}">
+            <i class="bi bi-circle"></i><span>Beasiswa BAZNAS</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ route('beasiswa.index', ['jenis' => 'kepri']) }}" class="{{ $isBeasiswaRoute && $currentBeasiswaJenis === 'kepri' ? 'active' : '' }}">
+            <i class="bi bi-circle"></i><span>Beasiswa Kepri</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ route('beasiswa.index', ['jenis' => 'ukt-kementrian']) }}" class="{{ $isBeasiswaRoute && $currentBeasiswaJenis === 'ukt-kementrian' ? 'active' : '' }}">
+            <i class="bi bi-circle"></i><span>Beasiswa UKT/SPP Bantuan Kementrian</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+    @endif
+
     <!-- 3. Prestasi (Non-WD1 Roles) -->
     @if(!auth()->user()->isWadek1())
     <li class="nav-item">

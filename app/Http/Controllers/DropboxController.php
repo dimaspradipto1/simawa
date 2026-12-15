@@ -207,6 +207,20 @@ class DropboxController extends Controller
             }
         }
 
+        // 5. Sync Beasiswa local files
+        foreach (\App\Models\Beasiswa::whereNotNull('file_berkas')->get() as $beasiswa) {
+            $val = $beasiswa->file_berkas;
+            if (!empty($val) && !str_starts_with($val, 'http://') && !str_starts_with($val, 'https://')) {
+                $cleanPath = str_contains($val, '/storage/') ? (explode('/storage/', $val)[1] ?? $val) : $val;
+                $beasiswaYear = $beasiswa->tahun ?: date('Y');
+                $subdir = 'Beasiswa/' . (\App\Models\Beasiswa::DROPBOX_FOLDER_MAP[$beasiswa->jenis_beasiswa] ?? 'Umum') . '/' . $beasiswaYear;
+                $res = $this->dropboxService->upload($cleanPath, $subdir, $beasiswa->nama_mahasiswa ?: 'mahasiswa', null, $beasiswaYear);
+                if ($res['dropbox']) {
+                    $syncedFilesCount++;
+                }
+            }
+        }
+
         if ($syncedFilesCount > 0) {
             Alert::success(
                 'Sinkronisasi Dropbox Berhasil',

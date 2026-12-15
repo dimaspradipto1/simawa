@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Beasiswa;
 use App\Models\Dosen;
 use App\Models\Institusi;
 use App\Models\Kejuaraan;
@@ -327,6 +328,31 @@ class DuplicateGuardService
         return null;
     }
 
+    public function findDuplicateBeasiswa(
+        string $jenisBeasiswa,
+        string $nim,
+        int|string $tahun,
+        ?string $periode = null,
+        ?int $ignoreId = null
+    ): ?Beasiswa {
+        $normNim = self::normalize($nim);
+        $normPeriode = self::normalize($periode);
+
+        $candidates = Beasiswa::query()
+            ->where('jenis_beasiswa', $jenisBeasiswa)
+            ->where('tahun', $tahun)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->get();
+
+        foreach ($candidates as $item) {
+            if (self::normalize($item->nim) === $normNim && self::normalize($item->periode) === $normPeriode) {
+                return $item;
+            }
+        }
+
+        return null;
+    }
+
     public function findDuplicateUser(?string $email, ?string $nim, ?int $ignoreId = null): ?User
     {
         $normEmail = self::normalize($email);
@@ -366,6 +392,7 @@ class DuplicateGuardService
             'institusi'        => 0,
             'logo_prodi'       => 0,
             'template_lpj'     => 0,
+            'beasiswa'         => 0,
         ];
 
         // 1. Prestasi Mandiri
@@ -527,6 +554,23 @@ class DuplicateGuardService
             if (isset($seen[$sig])) {
                 if (!$dryRun) $item->delete();
                 $removed['template_lpj']++;
+            } else {
+                $seen[$sig] = $item->id;
+            }
+        }
+
+        // 11. Beasiswa
+        $seen = [];
+        foreach (Beasiswa::orderBy('id')->get() as $item) {
+            $sig = implode('|', [
+                self::normalize($item->jenis_beasiswa),
+                self::normalize($item->nim),
+                (string) ($item->tahun ?? ''),
+                self::normalize($item->periode),
+            ]);
+            if (isset($seen[$sig])) {
+                if (!$dryRun) $item->delete();
+                $removed['beasiswa']++;
             } else {
                 $seen[$sig] = $item->id;
             }
