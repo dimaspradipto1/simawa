@@ -238,4 +238,90 @@ class GoogleDriveUploadTest extends TestCase
 
         $record->delete();
     }
+
+    public function test_bulk_destroy_deletes_selected_prestasi_mandiri_and_blocks_readonly_roles()
+    {
+        $admin = User::firstOrCreate(
+            ['email' => 'admin_bulk_test@uis.ac.id'],
+            [
+                'name' => 'Admin Bulk Test',
+                'password' => bcrypt('password'),
+                'role' => 'superadmin',
+            ]
+        );
+
+        $kabid = User::firstOrCreate(
+            ['email' => 'kabid_bulk_test@uis.ac.id'],
+            [
+                'name' => 'Kabid Bulk Test',
+                'password' => bcrypt('password'),
+                'role' => 'kabid',
+            ]
+        );
+
+        $r1 = PrestasiMandiri::create([
+            'level' => 'Nasional',
+            'kategori' => 'Olahraga',
+            'nama_kompetisi' => 'Bulk Delete Item 1',
+            'nama_cabang' => 'Futsal',
+            'peringkat' => 'Juara I',
+            'nama_penyelenggara' => 'UIS',
+            'kepesertaan' => 'Individu',
+            'bentuk' => 'Luring',
+            'data_mahasiswa' => [['nim' => '210101001', 'nama' => 'Mhs 1']],
+            'pt' => 'Universitas Ibnu Sina',
+            'status' => 'Terverifikasi',
+        ]);
+
+        $r2 = PrestasiMandiri::create([
+            'level' => 'Nasional',
+            'kategori' => 'Olahraga',
+            'nama_kompetisi' => 'Bulk Delete Item 2',
+            'nama_cabang' => 'Badminton',
+            'peringkat' => 'Juara II',
+            'nama_penyelenggara' => 'UIS',
+            'kepesertaan' => 'Individu',
+            'bentuk' => 'Luring',
+            'data_mahasiswa' => [['nim' => '210101002', 'nama' => 'Mhs 2']],
+            'pt' => 'Universitas Ibnu Sina',
+            'status' => 'Terverifikasi',
+        ]);
+
+        $r3 = PrestasiMandiri::create([
+            'level' => 'Nasional',
+            'kategori' => 'Olahraga',
+            'nama_kompetisi' => 'Bulk Delete Keep Item 3',
+            'nama_cabang' => 'Catur',
+            'peringkat' => 'Juara III',
+            'nama_penyelenggara' => 'UIS',
+            'kepesertaan' => 'Individu',
+            'bentuk' => 'Luring',
+            'data_mahasiswa' => [['nim' => '210101003', 'nama' => 'Mhs 3']],
+            'pt' => 'Universitas Ibnu Sina',
+            'status' => 'Terverifikasi',
+        ]);
+
+        // Read-only role (kabid) cannot bulk delete
+        $forbidden = $this->actingAs($kabid)->deleteJson(route('prestasi-mandiri.bulk-destroy'), [
+            'ids' => [$r1->id, $r2->id],
+        ]);
+        $forbidden->assertStatus(403);
+
+        // Admin bulk deletes selected items (r1 & r2), keeping r3 intact
+        $response = $this->actingAs($admin)->deleteJson(route('prestasi-mandiri.bulk-destroy'), [
+            'ids' => [$r1->id, $r2->id],
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'deleted_count' => 2,
+            ]);
+
+        $this->assertNull(PrestasiMandiri::find($r1->id));
+        $this->assertNull(PrestasiMandiri::find($r2->id));
+        $this->assertNotNull(PrestasiMandiri::find($r3->id));
+
+        $r3->delete();
+    }
 }

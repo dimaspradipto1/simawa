@@ -123,6 +123,23 @@
                             </div>
                         </div>
 
+                        @if(!in_array(auth()->user()->role, ['kabid', 'pimpinan', 'wadek1']))
+                        <div id="bulk-action-bar" class="d-none align-items-center justify-content-between flex-wrap gap-2 px-3 py-2 mb-3 rounded-2 border border-danger-subtle bg-danger-subtle">
+                            <div class="d-flex align-items-center gap-2 text-danger fw-semibold small">
+                                <i class="bi bi-check2-square fs-5"></i>
+                                <span><strong id="selected-count">0</strong> data dipilih</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" id="btn-clear-selection" class="btn btn-sm btn-outline-secondary bg-white">
+                                    <i class="bi bi-x-lg me-1"></i>Batal Pilih
+                                </button>
+                                <button type="button" id="btn-bulk-delete" class="btn btn-sm btn-danger shadow-sm">
+                                    <i class="bi bi-trash me-1"></i>Hapus Terpilih (<span id="selected-count-btn">0</span>)
+                                </button>
+                            </div>
+                        </div>
+                        @endif
+
                         <div class="table-responsive">
                             {{ $dataTable->table([
                                 'class' => 'table table-hover align-middle w-100',
@@ -164,5 +181,133 @@
                 }
             });
         });
+
+        // Multi-select & Bulk Delete Prestasi Mandiri
+        (function () {
+            const selectedIds = new Set();
+
+            function syncBulkUI() {
+                const count = selectedIds.size;
+                $('#selected-count').text(count);
+                $('#selected-count-btn').text(count);
+
+                if (count > 0) {
+                    $('#bulk-action-bar').removeClass('d-none').addClass('d-flex');
+                } else {
+                    $('#bulk-action-bar').removeClass('d-flex').addClass('d-none');
+                }
+
+                const $rowCheckboxes = $('#prestasimandiri-table tbody .row-checkbox');
+                const totalVisible = $rowCheckboxes.length;
+                let checkedVisible = 0;
+
+                $rowCheckboxes.each(function () {
+                    const id = String($(this).val());
+                    const isChecked = selectedIds.has(id);
+                    $(this).prop('checked', isChecked);
+                    if (isChecked) checkedVisible++;
+                });
+
+                const selectAll = document.getElementById('select-all-prestasi');
+                if (selectAll) {
+                    selectAll.checked = totalVisible > 0 && checkedVisible === totalVisible;
+                    selectAll.indeterminate = checkedVisible > 0 && checkedVisible < totalVisible;
+                }
+            }
+
+            // Toggle Select All on current page
+            $(document).on('change', '#select-all-prestasi', function () {
+                const checked = $(this).is(':checked');
+                $('#prestasimandiri-table tbody .row-checkbox').each(function () {
+                    const id = String($(this).val());
+                    if (checked) {
+                        selectedIds.add(id);
+                    } else {
+                        selectedIds.delete(id);
+                    }
+                });
+                syncBulkUI();
+            });
+
+            // Toggle individual row checkbox
+            $(document).on('change', '#prestasimandiri-table tbody .row-checkbox', function () {
+                const id = String($(this).val());
+                if ($(this).is(':checked')) {
+                    selectedIds.add(id);
+                } else {
+                    selectedIds.delete(id);
+                }
+                syncBulkUI();
+            });
+
+            // Clear all selected rows
+            $(document).on('click', '#btn-clear-selection', function () {
+                selectedIds.clear();
+                syncBulkUI();
+            });
+
+            // Re-sync checkboxes when DataTable redraws (pagination, search, sort)
+            $('#prestasimandiri-table').on('draw.dt', function () {
+                syncBulkUI();
+            });
+
+            // Bulk Delete selected items
+            $(document).on('click', '#btn-bulk-delete', function () {
+                const ids = Array.from(selectedIds);
+                if (ids.length === 0) return;
+
+                Swal.fire({
+                    title: `Hapus ${ids.length} Data Terpilih?`,
+                    text: `Sebanyak ${ids.length} data Prestasi Mandiri beserta berkas terkait akan dihapus permanen dan tidak dapat dikembalikan!`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: `Ya, Hapus (${ids.length})`,
+                    cancelButtonText: 'Batal'
+                }).then((result) => {
+                    if (!result.isConfirmed) return;
+
+                    $.ajax({
+                        url: "{{ route('prestasi-mandiri.bulk-destroy') }}",
+                        type: 'POST',
+                        data: {
+                            _token: "{{ csrf_token() }}",
+                            _method: 'DELETE',
+                            ids: ids
+                        },
+                        success: function (res) {
+                            selectedIds.clear();
+                            syncBulkUI();
+
+                            if (window.LaravelDataTables && window.LaravelDataTables['prestasimandiri-table']) {
+                                window.LaravelDataTables['prestasimandiri-table'].ajax.reload(null, false);
+                            } else {
+                                $('#prestasimandiri-table').DataTable().ajax.reload(null, false);
+                            }
+
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Berhasil Dihapus!',
+                                text: res.message || 'Data terpilih berhasil dihapus.',
+                                confirmButtonColor: '#046B26',
+                                timer: 2500
+                            });
+                        },
+                        error: function (xhr) {
+                            const msg = (xhr.responseJSON && xhr.responseJSON.message)
+                                ? xhr.responseJSON.message
+                                : 'Terjadi kesalahan saat menghapus data terpilih.';
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Gagal Menghapus',
+                                text: msg,
+                                confirmButtonColor: '#dc3545'
+                            });
+                        }
+                    });
+                });
+            });
+        })();
     </script>
 @endpush

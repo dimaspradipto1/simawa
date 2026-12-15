@@ -11,6 +11,12 @@ use Yajra\DataTables\Services\DataTable;
 
 class PrestasiMandiriDataTable extends DataTable
 {
+    protected function isReadOnlyUser(): bool
+    {
+        $user = auth()->user();
+        return $user && in_array($user->role, ['kabid', 'pimpinan', 'wadek1']);
+    }
+
     /**
      * Build the DataTable class.
      *
@@ -20,6 +26,9 @@ class PrestasiMandiriDataTable extends DataTable
     {
         return (new EloquentDataTable($query))
             ->addIndexColumn()
+            ->addColumn('checkbox', function ($item) {
+                return '<input type="checkbox" class="form-check-input row-checkbox" value="' . e($item->id) . '" aria-label="Pilih data #' . e($item->id) . '">';
+            })
             ->addColumn('id_formatted', function ($item) {
                 return '<span class="fw-bold text-dark">#' . str_pad($item->id, 6, '0', STR_PAD_LEFT) . '</span>';
             })
@@ -86,7 +95,7 @@ class PrestasiMandiriDataTable extends DataTable
                 $html .= '</div>';
                 return $html;
             })
-            ->rawColumns(['id_formatted', 'lomba_kompetisi', 'nama_cabang', 'peringkat', 'pt', 'status', 'action'])
+            ->rawColumns(['checkbox', 'id_formatted', 'lomba_kompetisi', 'nama_cabang', 'peringkat', 'pt', 'status', 'action'])
             ->setRowId('id');
     }
 
@@ -120,7 +129,7 @@ class PrestasiMandiriDataTable extends DataTable
                     ->setTableId('prestasimandiri-table')
                     ->columns($this->getColumns())
                     ->minifiedAjax()
-                    ->orderBy(1)
+                    ->orderBy($this->isReadOnlyUser() ? 1 : 2)
                     ->parameters([
                         'scrollX' => true,
                         'language' => [
@@ -144,7 +153,20 @@ class PrestasiMandiriDataTable extends DataTable
      */
     public function getColumns(): array
     {
-        return [
+        $columns = [];
+
+        if (!$this->isReadOnlyUser()) {
+            $columns[] = Column::computed('checkbox')
+                ->title('<input type="checkbox" class="form-check-input" id="select-all-prestasi" title="Pilih semua di halaman ini" aria-label="Pilih semua">')
+                ->orderable(false)
+                ->searchable(false)
+                ->exportable(false)
+                ->printable(false)
+                ->width(35)
+                ->addClass('text-center');
+        }
+
+        return array_merge($columns, [
             Column::make('DT_RowIndex')->title('No')->orderable(false)->searchable(false)->width(40),
             Column::make('id_formatted')->title('ID')->name('id'),
             Column::make('lomba_kompetisi')->title('Lomba/Kompetisi')->name('nama_kompetisi'),
@@ -159,7 +181,7 @@ class PrestasiMandiriDataTable extends DataTable
                   ->printable(false)
                   ->width(100)
                   ->addClass('text-center'),
-        ];
+        ]);
     }
 
     /**

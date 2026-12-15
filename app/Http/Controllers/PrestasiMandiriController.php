@@ -514,6 +514,61 @@ class PrestasiMandiriController extends Controller
     }
 
     /**
+     * Bulk delete selected Prestasi Mandiri records and their uploaded files.
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $this->authorizeManageAccess();
+
+        $validated = $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:prestasi_mandiris,id'],
+        ]);
+
+        $records = PrestasiMandiri::whereIn('id', $validated['ids'])->get();
+        $deletedCount = 0;
+
+        foreach ($records as $record) {
+            $this->authorizeStudentAccess($record);
+
+            if ($record->file_dokumen_sertifikat) {
+                $this->driveService->deleteFile($record->file_dokumen_sertifikat);
+            }
+            if ($record->file_dokumen_lpj) {
+                $this->driveService->deleteFile($record->file_dokumen_lpj);
+            }
+            if ($record->file_pengajuan_reward) {
+                $this->driveService->deleteFile($record->file_pengajuan_reward);
+            }
+            if ($record->file_ktm) {
+                $this->driveService->deleteFile($record->file_ktm);
+            }
+            if ($record->file_surat_tugas) {
+                $this->driveService->deleteFile($record->file_surat_tugas);
+            }
+            $fotoUpp = $record->file_foto_upp ?? $record->link_foto_upp;
+            if ($fotoUpp) {
+                $this->driveService->deleteFile($fotoUpp);
+            }
+
+            $record->delete();
+            $deletedCount++;
+        }
+
+        $message = "Sebanyak {$deletedCount} data Prestasi Mandiri berhasil dihapus.";
+
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json([
+                'success'       => true,
+                'deleted_count' => $deletedCount,
+                'message'       => $message,
+            ]);
+        }
+
+        return redirect()->route('prestasi-mandiri.index')->with('success', $message);
+    }
+
+    /**
      * Download uploaded LPJ file for Prestasi Mandiri
      */
     public function downloadUploadedLpj(PrestasiMandiri $prestasiMandiri)
