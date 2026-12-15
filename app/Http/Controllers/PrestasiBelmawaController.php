@@ -212,4 +212,30 @@ class PrestasiBelmawaController extends Controller
         return redirect()->route('prestasi-belmawa.index')
             ->with('success', 'Data Prestasi Belmawa berhasil dihapus.');
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $this->authorizeManageAccess();
+
+        $validated = $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:prestasi_belmawas,id'],
+        ]);
+
+        $records = PrestasiBelmawa::whereIn('id', $validated['ids'])->get();
+        $deletedCount = 0;
+
+        foreach ($records as $record) {
+            $this->authorizeStudentAccess($record);
+            $record->delete();
+            $deletedCount++;
+        }
+
+        $message = "Sebanyak {$deletedCount} data Prestasi Belmawa berhasil dihapus.";
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'deleted_count' => $deletedCount, 'message' => $message]);
+        }
+
+        return redirect()->route('prestasi-belmawa.index')->with('success', $message);
+    }
 }

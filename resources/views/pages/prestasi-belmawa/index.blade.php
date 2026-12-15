@@ -37,6 +37,9 @@
                     @endif
                 </div>
                 <div class="card-body">
+                    @if(!in_array(auth()->user()->role, ['kabid', 'pimpinan', 'wadek1']))
+                        <x-bulk-delete-bar table-id="prestasi-belmawa-table" :delete-url="route('prestasi-belmawa.bulk-destroy')" label="data Prestasi Belmawa" />
+                    @endif
                     <div class="table-responsive">
                         {{ $dataTable->table(['class' => 'table table-hover align-middle w-100']) }}
                     </div>

@@ -220,4 +220,30 @@ class TemplateLpjController extends Controller implements HasMiddleware
         Alert::error('Gagal', 'File atau tautan template LPJ tidak ditemukan.');
         return back()->with('error', 'File atau tautan template LPJ tidak ditemukan.');
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:template_lpjs,id'],
+        ]);
+
+        $records = TemplateLpj::whereIn('id', $validated['ids'])->get();
+        $deletedCount = 0;
+
+        foreach ($records as $record) {
+            if ($record->file_path && Storage::disk('public')->exists($record->file_path)) {
+                Storage::disk('public')->delete($record->file_path);
+            }
+            $record->delete();
+            $deletedCount++;
+        }
+
+        $message = "Sebanyak {$deletedCount} Template LPJ berhasil dihapus.";
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'deleted_count' => $deletedCount, 'message' => $message]);
+        }
+
+        return redirect()->route('template-lpj.index')->with('success', $message);
+    }
 }

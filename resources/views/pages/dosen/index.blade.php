@@ -65,6 +65,7 @@
             </h6>
         </div>
         <div class="card-body p-4">
+            <x-bulk-delete-bar table-id="dosen-table" :delete-url="route('dosen.bulk-destroy')" label="data Dosen" />
             <div class="table-responsive">
                 {{ $dataTable->table(['class' => 'table table-hover table-striped w-100 align-middle']) }}
             </div>

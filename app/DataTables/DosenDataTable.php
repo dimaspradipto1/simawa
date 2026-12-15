@@ -23,6 +23,9 @@ class DosenDataTable extends DataTable
     {
         return (new EloquentDataTable($query))
             ->addIndexColumn()
+            ->addColumn('checkbox', function (Dosen $model) {
+                return '<input type="checkbox" class="form-check-input row-checkbox" value="' . e($model->id) . '" aria-label="Pilih data #' . e($model->id) . '">';
+            })
             ->editColumn('nidn_nuptk', function (Dosen $model) {
                 return '<span class="badge bg-light text-dark border font-monospace px-2 py-1">' . e($model->nidn_nuptk ?? '-') . '</span>';
             })
@@ -63,7 +66,7 @@ class DosenDataTable extends DataTable
                         </form>
                     </div>';
             })
-            ->rawColumns(['nidn_nuptk', 'nama_dosen', 'program_studi', 'no_hp', 'status', 'action'])
+            ->rawColumns(['checkbox', 'nidn_nuptk', 'nama_dosen', 'program_studi', 'no_hp', 'status', 'action'])
             ->setRowId('id');
     }
 
@@ -87,8 +90,8 @@ class DosenDataTable extends DataTable
                     ->columns($this->getColumns())
                     ->minifiedAjax()
                     ->orderBy(1)
-                    ->selectStyleSingle()
                     ->parameters([
+                        'order' => [],
                         'language' => [
                             'search' => 'Cari:',
                             'lengthMenu' => 'Tampilkan _MENU_ data',
@@ -114,6 +117,14 @@ class DosenDataTable extends DataTable
     public function getColumns(): array
     {
         return [
+            Column::computed('checkbox')
+                ->title('<input type="checkbox" class="form-check-input select-all-checkbox" title="Pilih semua di halaman ini" aria-label="Pilih semua">')
+                ->orderable(false)
+                ->searchable(false)
+                ->exportable(false)
+                ->printable(false)
+                ->width(35)
+                ->addClass('text-center'),
             Column::computed('DT_RowIndex')->title('No')->width(50)->addClass('text-center'),
             Column::make('nidn_nuptk')->title('NIDN / NUPTK'),
             Column::make('nama_dosen')->title('Nama Dosen & Email'),

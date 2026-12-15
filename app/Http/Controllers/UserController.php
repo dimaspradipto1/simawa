@@ -183,4 +183,32 @@ class UserController extends Controller
         return redirect()->route('users.index')
             ->with('success', 'User berhasil dihapus.');
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:users,id'],
+        ]);
+
+        $records = User::whereIn('id', $validated['ids'])
+            ->where('id', '!=', Auth::id())
+            ->get();
+
+        $deletedCount = 0;
+        foreach ($records as $user) {
+            if ($user->photo_profile && Storage::disk('public')->exists($user->photo_profile)) {
+                Storage::disk('public')->delete($user->photo_profile);
+            }
+            $user->delete();
+            $deletedCount++;
+        }
+
+        $message = "Sebanyak {$deletedCount} Pengguna berhasil dihapus.";
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'deleted_count' => $deletedCount, 'message' => $message]);
+        }
+
+        return redirect()->route('users.index')->with('success', $message);
+    }
 }

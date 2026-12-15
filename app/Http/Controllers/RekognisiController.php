@@ -263,4 +263,30 @@ class RekognisiController extends Controller
         return redirect()->route('rekognisi.index')
             ->with('success', 'Data Rekognisi berhasil dihapus.');
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $this->authorizeManageAccess();
+
+        $validated = $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:rekognisis,id'],
+        ]);
+
+        $records = Rekognisi::whereIn('id', $validated['ids'])->get();
+        $deletedCount = 0;
+
+        foreach ($records as $record) {
+            $this->authorizeStudentAccess($record);
+            $record->delete();
+            $deletedCount++;
+        }
+
+        $message = "Sebanyak {$deletedCount} data Rekognisi berhasil dihapus.";
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'deleted_count' => $deletedCount, 'message' => $message]);
+        }
+
+        return redirect()->route('rekognisi.index')->with('success', $message);
+    }
 }

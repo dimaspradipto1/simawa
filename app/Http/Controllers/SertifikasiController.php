@@ -252,4 +252,30 @@ class SertifikasiController extends Controller
         return redirect()->route('sertifikasi.index')
             ->with('success', 'Data Sertifikasi berhasil dihapus.');
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $this->authorizeManageAccess();
+
+        $validated = $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:sertifikasis,id'],
+        ]);
+
+        $records = Sertifikasi::whereIn('id', $validated['ids'])->get();
+        $deletedCount = 0;
+
+        foreach ($records as $record) {
+            $this->authorizeStudentAccess($record);
+            $record->delete();
+            $deletedCount++;
+        }
+
+        $message = "Sebanyak {$deletedCount} data Sertifikasi berhasil dihapus.";
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'deleted_count' => $deletedCount, 'message' => $message]);
+        }
+
+        return redirect()->route('sertifikasi.index')->with('success', $message);
+    }
 }

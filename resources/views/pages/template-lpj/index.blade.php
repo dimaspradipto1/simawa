@@ -62,6 +62,7 @@
                         </div>
                     </div>
 
+                    <x-bulk-delete-bar table-id="templatelpj-table" :delete-url="route('template-lpj.bulk-destroy')" label="Template LPJ" />
                     <div class="table-responsive">
                        {{ $dataTable->table([
                                 'class' => 'table table-hover align-middle w-100',

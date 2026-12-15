@@ -350,6 +350,147 @@
                 }
             }, true);
         });
+
+        // Reusable Multi-Select & Bulk Delete Helper for all DataTables
+        window.initDataTableBulkDelete = function (options) {
+            const tableId = options.tableId;
+            const deleteUrl = options.deleteUrl;
+            const label = options.label || 'data';
+            const csrfToken = options.csrfToken;
+            const $bar = $('#bulk-action-bar-' + tableId);
+            const tableSelector = '#' + tableId;
+            const selectedIds = new Set();
+
+            if (!$bar.length) return;
+
+            function getDt() {
+                if (window.LaravelDataTables && window.LaravelDataTables[tableId]) {
+                    return window.LaravelDataTables[tableId];
+                }
+                return $(tableSelector).DataTable();
+            }
+
+            function syncUI() {
+                const count = selectedIds.size;
+                $bar.find('.bulk-selected-count').text(count);
+                $bar.find('.bulk-selected-count-btn').text(count);
+
+                if (count > 0) {
+                    $bar.removeClass('d-none').addClass('d-flex');
+                } else {
+                    $bar.removeClass('d-flex').addClass('d-none');
+                }
+
+                const $rows = $(tableSelector + ' tbody .row-checkbox');
+                const totalVisible = $rows.length;
+                let checkedVisible = 0;
+
+                $rows.each(function () {
+                    const id = String($(this).val());
+                    const checked = selectedIds.has(id);
+                    $(this).prop('checked', checked);
+                    if (checked) checkedVisible++;
+                });
+
+                const selectAll = document.querySelector('#' + tableId + '_wrapper .select-all-checkbox') ||
+                                  document.querySelector(tableSelector + ' .select-all-checkbox');
+                if (selectAll) {
+                    selectAll.checked = totalVisible > 0 && checkedVisible === totalVisible;
+                    selectAll.indeterminate = checkedVisible > 0 && checkedVisible < totalVisible;
+                }
+            }
+
+            $(document).on('change', '#' + tableId + '_wrapper .select-all-checkbox, ' + tableSelector + ' .select-all-checkbox', function () {
+                const checked = $(this).is(':checked');
+                $(tableSelector + ' tbody .row-checkbox').each(function () {
+                    const id = String($(this).val());
+                    if (checked) {
+                        selectedIds.add(id);
+                    } else {
+                        selectedIds.delete(id);
+                    }
+                });
+                syncUI();
+            });
+
+            $(document).on('change', tableSelector + ' tbody .row-checkbox', function () {
+                const id = String($(this).val());
+                if ($(this).is(':checked')) {
+                    selectedIds.add(id);
+                } else {
+                    selectedIds.delete(id);
+                }
+                syncUI();
+            });
+
+            $bar.on('click', '.btn-bulk-clear', function () {
+                selectedIds.clear();
+                syncUI();
+            });
+
+            $(tableSelector).on('draw.dt', function () {
+                syncUI();
+            });
+
+            $bar.on('click', '.btn-bulk-delete-trigger', function () {
+                const ids = Array.from(selectedIds);
+                if (ids.length === 0) return;
+
+                Swal.fire({
+                    title: `Hapus ${ids.length} ${label} terpilih?`,
+                    text: `Sebanyak ${ids.length} ${label} akan dihapus permanen dan tidak dapat dikembalikan!`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: `Ya, Hapus (${ids.length})`,
+                    cancelButtonText: 'Batal'
+                }).then((result) => {
+                    if (!result.isConfirmed) return;
+
+                    $.ajax({
+                        url: deleteUrl,
+                        type: 'POST',
+                        data: {
+                            _token: csrfToken,
+                            _method: 'DELETE',
+                            ids: ids
+                        },
+                        success: function (res) {
+                            selectedIds.clear();
+                            syncUI();
+
+                            const dt = getDt();
+                            dt.ajax.reload(function () {
+                                const info = dt.page.info();
+                                if (info.recordsDisplay > 0 && info.page >= info.pages) {
+                                    dt.page(Math.max(0, info.pages - 1)).draw(false);
+                                }
+                            }, false);
+
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Berhasil Dihapus!',
+                                text: res.message || 'Data terpilih berhasil dihapus.',
+                                confirmButtonColor: '#046B26',
+                                timer: 2500
+                            });
+                        },
+                        error: function (xhr) {
+                            const msg = (xhr.responseJSON && xhr.responseJSON.message)
+                                ? xhr.responseJSON.message
+                                : 'Terjadi kesalahan saat menghapus data terpilih.';
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Gagal Menghapus',
+                                text: msg,
+                                confirmButtonColor: '#dc3545'
+                            });
+                        }
+                    });
+                });
+            });
+        };
     </script>
 
     @stack('scripts')

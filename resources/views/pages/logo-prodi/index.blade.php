@@ -61,6 +61,7 @@
                         </div>
                     </div>
 
+                    <x-bulk-delete-bar table-id="logo-prodi-table" :delete-url="route('logo-prodi.bulk-destroy')" label="data Logo Ormawa" />
                     <div class="table-responsive">
                        {{ $dataTable->table([
                                 'class' => 'table table-hover align-middle w-100',

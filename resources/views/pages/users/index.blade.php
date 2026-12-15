@@ -15,6 +15,7 @@
         </div>
     </div>
     <div class="card-block table-border-style">
+        <x-bulk-delete-bar table-id="users-table" :delete-url="route('users.bulk-destroy')" label="Pengguna" />
         <div class="table-responsive">
            {{ $dataTable->table([
                     'class' => 'table table-striped table-bordered',

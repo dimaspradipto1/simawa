@@ -194,4 +194,30 @@ class LogoProdiController extends Controller
         return redirect()->route('logo-prodi.index')
             ->with('success', 'Logo Organisasi / Program Studi berhasil dihapus.');
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:logo_prodis,id'],
+        ]);
+
+        $records = LogoProdi::whereIn('id', $validated['ids'])->get();
+        $deletedCount = 0;
+
+        foreach ($records as $record) {
+            if ($record->logo && Storage::disk('public')->exists($record->logo)) {
+                Storage::disk('public')->delete($record->logo);
+            }
+            $record->delete();
+            $deletedCount++;
+        }
+
+        $message = "Sebanyak {$deletedCount} data Logo Ormawa berhasil dihapus.";
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'deleted_count' => $deletedCount, 'message' => $message]);
+        }
+
+        return redirect()->route('logo-prodi.index')->with('success', $message);
+    }
 }

@@ -11,6 +11,12 @@ use Yajra\DataTables\Services\DataTable;
 
 class RekognisiDataTable extends DataTable
 {
+    protected function isReadOnlyUser(): bool
+    {
+        $user = auth()->user();
+        return $user && in_array($user->role, ['kabid', 'pimpinan', 'wadek1']);
+    }
+
     /**
      * Build the DataTable class.
      *
@@ -20,8 +26,32 @@ class RekognisiDataTable extends DataTable
     {
         return (new EloquentDataTable($query))
             ->addIndexColumn()
-            ->addColumn('id_formatted', function ($item) {
-                return '<span class="fw-bold text-dark">#' . str_pad($item->id, 6, '0', STR_PAD_LEFT) . '</span>';
+            ->addColumn('checkbox', function ($item) {
+                return '<input type="checkbox" class="form-check-input row-checkbox" value="' . e($item->id) . '" aria-label="Pilih data #' . e($item->id) . '">';
+            })
+            ->addColumn('mahasiswa_info', function ($item) {
+                $list = is_array($item->data_mahasiswa) ? array_values($item->data_mahasiswa) : [];
+                if (empty($list)) {
+                    return '<span class="text-muted small">-</span>';
+                }
+
+                $first = $list[0];
+                $nama = trim((string) ($first['nama'] ?? '-'));
+                $nim = trim((string) ($first['nim'] ?? '-'));
+                $extraCount = count($list) - 1;
+
+                $extraBadge = '';
+                if ($extraCount > 0) {
+                    $allNames = collect($list)
+                        ->map(fn ($m) => trim(($m['nama'] ?? '-') . (!empty($m['nim']) ? ' (' . $m['nim'] . ')' : '')))
+                        ->implode(', ');
+                    $extraBadge = ' <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" style="font-size: 0.7rem;" title="' . e($allNames) . '">+' . $extraCount . ' lainnya</span>';
+                }
+
+                return '<div>
+                    <div class="fw-semibold text-dark">' . e($nama ?: '-') . $extraBadge . '</div>
+                    <small class="text-muted font-monospace">' . e($nim ?: '-') . '</small>
+                </div>';
             })
             ->editColumn('nama_rekognisi', function ($item) {
                 return '<span class="fw-bold text-primary">' . e($item->nama_rekognisi) . '</span>';
@@ -83,7 +113,7 @@ class RekognisiDataTable extends DataTable
                 $html .= '</div>';
                 return $html;
             })
-            ->rawColumns(['id_formatted', 'nama_rekognisi', 'jenis', 'level', 'pt', 'status', 'action'])
+            ->rawColumns(['checkbox', 'mahasiswa_info', 'nama_rekognisi', 'jenis', 'level', 'pt', 'status', 'action'])
             ->setRowId('id');
     }
 
@@ -117,8 +147,8 @@ class RekognisiDataTable extends DataTable
                     ->setTableId('rekognisi-table')
                     ->columns($this->getColumns())
                     ->minifiedAjax()
-                    ->orderBy(1)
                     ->parameters([
+                        'order' => [],
                         'scrollX' => true,
                         'language' => [
                             'search' => 'Cari:',
@@ -141,9 +171,22 @@ class RekognisiDataTable extends DataTable
      */
     public function getColumns(): array
     {
-        return [
+        $columns = [];
+
+        if (!$this->isReadOnlyUser()) {
+            $columns[] = Column::computed('checkbox')
+                ->title('<input type="checkbox" class="form-check-input select-all-checkbox" title="Pilih semua di halaman ini" aria-label="Pilih semua">')
+                ->orderable(false)
+                ->searchable(false)
+                ->exportable(false)
+                ->printable(false)
+                ->width(35)
+                ->addClass('text-center');
+        }
+
+        return array_merge($columns, [
             Column::make('DT_RowIndex')->title('No')->orderable(false)->searchable(false)->width(40),
-            Column::make('id_formatted')->title('ID')->name('id'),
+            Column::make('mahasiswa_info')->title('Mahasiswa')->name('data_mahasiswa')->orderable(false),
             Column::make('nama_rekognisi')->title('Nama Rekognisi')->name('nama_rekognisi'),
             Column::make('jenis')->title('Jenis')->name('jenis'),
             Column::make('level')->title('Level')->name('level'),
@@ -156,7 +199,7 @@ class RekognisiDataTable extends DataTable
                   ->printable(false)
                   ->width(100)
                   ->addClass('text-center'),
-        ];
+        ]);
     }
 
     /**

@@ -20,6 +20,9 @@ class LogoProdiDataTable extends DataTable
     {
         return (new EloquentDataTable($query))
             ->addIndexColumn()
+            ->addColumn('checkbox', function (LogoProdi $row) {
+                return '<input type="checkbox" class="form-check-input row-checkbox" value="' . e($row->id) . '" aria-label="Pilih data #' . e($row->id) . '">';
+            })
             ->addColumn('logo_preview', function (LogoProdi $row) {
                 return '<div class="d-flex align-items-center justify-content-center p-1 bg-light rounded border" style="width: 50px; height: 50px;">
                     <img src="' . e($row->logo_url) . '" alt="Logo" class="img-fluid" style="max-height: 42px; object-fit: contain;">
@@ -68,7 +71,7 @@ class LogoProdiDataTable extends DataTable
 
                 return '<div class="action-btn-group" role="group">' . $btnEdit . $btnDelete . '</div>';
             })
-            ->rawColumns(['logo_preview', 'kategori_badge', 'organisasi', 'program_studi', 'is_active', 'action'])
+            ->rawColumns(['checkbox', 'logo_preview', 'kategori_badge', 'organisasi', 'program_studi', 'is_active', 'action'])
             ->setRowId('id');
     }
 
@@ -91,8 +94,8 @@ class LogoProdiDataTable extends DataTable
                     ->setTableId('logo-prodi-table')
                     ->columns($this->getColumns())
                     ->minifiedAjax()
-                    ->orderBy(2)
                     ->parameters([
+                        'order' => [],
                         'scrollX' => true,
                         'language' => [
                             'search' => 'Cari:',
@@ -116,6 +119,14 @@ class LogoProdiDataTable extends DataTable
     public function getColumns(): array
     {
         return [
+            Column::computed('checkbox')
+                ->title('<input type="checkbox" class="form-check-input select-all-checkbox" title="Pilih semua di halaman ini" aria-label="Pilih semua">')
+                ->orderable(false)
+                ->searchable(false)
+                ->exportable(false)
+                ->printable(false)
+                ->width(35)
+                ->addClass('text-center'),
             Column::make('DT_RowIndex')->title('No')->orderable(false)->searchable(false)->width(40)->addClass('text-center'),
             Column::computed('logo_preview')->title('Logo')->orderable(false)->searchable(false)->width(65)->addClass('text-center'),
             Column::computed('kategori_badge')->title('Kategori')->width(140),

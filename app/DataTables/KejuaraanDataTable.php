@@ -12,6 +12,12 @@ use Yajra\DataTables\Services\DataTable;
 
 class KejuaraanDataTable extends DataTable
 {
+    protected function isReadOnlyUser(): bool
+    {
+        $user = auth()->user();
+        return $user && in_array($user->role, ['kabid', 'pimpinan', 'wadek1']);
+    }
+
     /**
      * Build the DataTable class.
      *
@@ -20,6 +26,10 @@ class KejuaraanDataTable extends DataTable
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         return (new EloquentDataTable($query))
+            ->addIndexColumn()
+            ->addColumn('checkbox', function (Kejuaraan $model) {
+                return '<input type="checkbox" class="form-check-input row-checkbox" value="' . e($model->id) . '" aria-label="Pilih data #' . e($model->id) . '">';
+            })
             ->editColumn('id', function (Kejuaraan $model) {
                 return '#' . str_pad($model->id, 6, '0', STR_PAD_LEFT);
             })
@@ -87,7 +97,7 @@ class KejuaraanDataTable extends DataTable
                 $html .= '</div>';
                 return $html;
             })
-            ->rawColumns(['ajang_lomba', 'jenis_penyelenggaraan', 'tingkat_level', 'tempat', 'tahun', 'nama_pt', 'status', 'peserta', 'action']);
+            ->rawColumns(['checkbox', 'ajang_lomba', 'jenis_penyelenggaraan', 'tingkat_level', 'tempat', 'tahun', 'nama_pt', 'status', 'peserta', 'action']);
     }
 
     /**
@@ -107,9 +117,8 @@ class KejuaraanDataTable extends DataTable
                     ->setTableId('kejuaraan-table')
                     ->columns($this->getColumns())
                     ->minifiedAjax()
-                    ->orderBy(0, 'desc')
-                    ->selectStyleSingle()
                     ->parameters([
+                        'order'        => [],
                         'dom'          => "<'row mb-3'<'col-md-6'l><'col-md-6'f>>" .
                                           "<'row'<'col-md-12'tr>>" .
                                           "<'row mt-3'<'col-md-5'i><'col-md-7'p>>",
@@ -135,8 +144,21 @@ class KejuaraanDataTable extends DataTable
      */
     public function getColumns(): array
     {
-        return [
-            Column::make('id')->title('ID')->width('8%')->addClass('text-center align-middle'),
+        $columns = [];
+
+        if (!$this->isReadOnlyUser()) {
+            $columns[] = Column::computed('checkbox')
+                ->title('<input type="checkbox" class="form-check-input select-all-checkbox" title="Pilih semua di halaman ini" aria-label="Pilih semua">')
+                ->orderable(false)
+                ->searchable(false)
+                ->exportable(false)
+                ->printable(false)
+                ->width(35)
+                ->addClass('text-center align-middle');
+        }
+
+        return array_merge($columns, [
+            Column::make('DT_RowIndex')->title('No')->orderable(false)->searchable(false)->width(40)->addClass('text-center align-middle'),
             Column::computed('ajang_lomba')->title('Ajang / Lomba')->addClass('align-middle'),
             Column::make('jenis_penyelenggaraan')->title('Jenis Ajang')->addClass('align-middle'),
             Column::make('tingkat_level')->title('Level')->addClass('text-center align-middle'),
@@ -151,7 +173,7 @@ class KejuaraanDataTable extends DataTable
                   ->width('12%')
                   ->addClass('text-center align-middle')
                   ->title('Aksi'),
-        ];
+        ]);
     }
 
     /**

@@ -38,6 +38,9 @@
                             @endif
                         </div>
 
+                        @if(!in_array(auth()->user()->role, ['kabid', 'pimpinan', 'wadek1']))
+                            <x-bulk-delete-bar table-id="sertifikasi-table" :delete-url="route('sertifikasi.bulk-destroy')" label="data Sertifikasi" />
+                        @endif
                         <div class="table-responsive">
                             {{ $dataTable->table([
                                 'class' => 'table table-hover align-middle w-100',

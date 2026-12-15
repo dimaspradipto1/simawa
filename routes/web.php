@@ -52,14 +52,17 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::put('/change-password', [AuthController::class, 'updatePassword'])->name('password.update');
 
     // User Management Resource Routes
+    Route::delete('users/bulk-delete', [UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
     Route::resource('users', UserController::class);
 
     // Dosen Resource & Import Routes
     Route::get('dosen/template/download', [DosenController::class, 'downloadTemplate'])->name('dosen.template');
     Route::post('dosen/import', [DosenController::class, 'import'])->name('dosen.import');
+    Route::delete('dosen/bulk-delete', [DosenController::class, 'bulkDestroy'])->name('dosen.bulk-destroy');
     Route::resource('dosen', DosenController::class);
 
     // Prestasi Belmawa Resource Routes
+    Route::delete('prestasi-belmawa/bulk-delete', [PrestasiBelmawaController::class, 'bulkDestroy'])->name('prestasi-belmawa.bulk-destroy');
     Route::resource('prestasi-belmawa', PrestasiBelmawaController::class);
 
     // Prestasi Mandiri Resource Routes
@@ -77,18 +80,23 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::resource('skp', SkpMahasiswaController::class);
 
     // Rekognisi Resource Routes
+    Route::delete('rekognisi/bulk-delete', [RekognisiController::class, 'bulkDestroy'])->name('rekognisi.bulk-destroy');
     Route::resource('rekognisi', RekognisiController::class);
 
     // Sertifikasi Resource Routes
+    Route::delete('sertifikasi/bulk-delete', [SertifikasiController::class, 'bulkDestroy'])->name('sertifikasi.bulk-destroy');
     Route::resource('sertifikasi', SertifikasiController::class);
 
     // Kejuaraan / Ajang / Lomba Resource Routes
+    Route::delete('kejuaraan/bulk-delete', [KejuaraanController::class, 'bulkDestroy'])->name('kejuaraan.bulk-destroy');
     Route::resource('kejuaraan', KejuaraanController::class);
 
     // Institusi Resource Routes
+    Route::delete('institusi/bulk-delete', [InstitusiController::class, 'bulkDestroy'])->name('institusi.bulk-destroy');
     Route::resource('institusi', InstitusiController::class);
 
     // Logo Ormawa & Prodi Resource Routes
+    Route::delete('logo-ormawa/bulk-delete', [LogoProdiController::class, 'bulkDestroy'])->name('logo-prodi.bulk-destroy');
     Route::resource('logo-ormawa', LogoProdiController::class)->parameters(['logo-ormawa' => 'logoProdi'])->names('logo-prodi');
     Route::get('logo-prodi', fn() => redirect()->route('logo-prodi.index'));
 
@@ -105,6 +113,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
 
     // Template LPJ Resource Routes
     Route::get('template-lpj/{template_lpj}/download', [TemplateLpjController::class, 'download'])->name('template-lpj.download');
+    Route::delete('template-lpj/bulk-delete', [TemplateLpjController::class, 'bulkDestroy'])->name('template-lpj.bulk-destroy');
     Route::resource('template-lpj', TemplateLpjController::class);
 
     // Google Drive Integration Routes

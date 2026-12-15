@@ -73,6 +73,7 @@
                         </a>
                     </div>
 
+                    <x-bulk-delete-bar table-id="institusi-table" :delete-url="route('institusi.bulk-destroy')" label="data Institusi" />
                     <div class="table-responsive">
                        {{ $dataTable->table([
                                 'class' => 'table table-hover align-middle w-100',

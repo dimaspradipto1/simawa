@@ -12,6 +12,12 @@ use Yajra\DataTables\Services\DataTable;
 
 class PrestasiBelmawaDataTable extends DataTable
 {
+    protected function isReadOnlyUser(): bool
+    {
+        $user = auth()->user();
+        return $user && in_array($user->role, ['kabid', 'pimpinan', 'wadek1']);
+    }
+
     /**
      * Build the DataTable class.
      *
@@ -20,8 +26,21 @@ class PrestasiBelmawaDataTable extends DataTable
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         return (new EloquentDataTable($query))
-            ->editColumn('id', function (PrestasiBelmawa $model) {
-                return '#' . str_pad($model->id, 6, '0', STR_PAD_LEFT);
+            ->addIndexColumn()
+            ->addColumn('checkbox', function (PrestasiBelmawa $model) {
+                return '<input type="checkbox" class="form-check-input row-checkbox" value="' . e($model->id) . '" aria-label="Pilih data #' . e($model->id) . '">';
+            })
+            ->addColumn('mahasiswa_info', function (PrestasiBelmawa $model) {
+                $nama = trim((string) ($model->nama_mahasiswa ?? ''));
+                $nim = trim((string) ($model->nim ?? ''));
+                if ($nama === '' && $nim === '') {
+                    return '<span class="text-muted small">-</span>';
+                }
+
+                return '<div>
+                    <div class="fw-semibold text-dark">' . e($nama ?: '-') . '</div>
+                    <small class="text-muted font-monospace">' . e($nim ?: '-') . '</small>
+                </div>';
             })
             ->addColumn('lomba_kompetisi', function (PrestasiBelmawa $model) {
                 $html = '<div class="fw-bold text-dark">' . e($model->nama_lomba) . '</div>';
@@ -85,7 +104,7 @@ class PrestasiBelmawaDataTable extends DataTable
                 $html .= '</div>';
                 return $html;
             })
-            ->rawColumns(['lomba_kompetisi', 'capaian_prestasi', 'tahun', 'nama_pt', 'keterangan', 'action']);
+            ->rawColumns(['checkbox', 'mahasiswa_info', 'lomba_kompetisi', 'capaian_prestasi', 'tahun', 'nama_pt', 'keterangan', 'action']);
     }
 
     /**
@@ -116,9 +135,8 @@ class PrestasiBelmawaDataTable extends DataTable
                     ->setTableId('prestasi-belmawa-table')
                     ->columns($this->getColumns())
                     ->minifiedAjax()
-                    ->orderBy(0, 'desc')
-                    ->selectStyleSingle()
                     ->parameters([
+                        'order'        => [],
                         'dom'          => "<'row mb-3'<'col-md-6'l><'col-md-6'f>>" .
                                           "<'row'<'col-md-12'tr>>" .
                                           "<'row mt-3'<'col-md-5'i><'col-md-7'p>>",
@@ -144,8 +162,22 @@ class PrestasiBelmawaDataTable extends DataTable
      */
     public function getColumns(): array
     {
-        return [
-            Column::make('id')->title('ID')->width('10%')->addClass('text-center align-middle'),
+        $columns = [];
+
+        if (!$this->isReadOnlyUser()) {
+            $columns[] = Column::computed('checkbox')
+                ->title('<input type="checkbox" class="form-check-input select-all-checkbox" title="Pilih semua di halaman ini" aria-label="Pilih semua">')
+                ->orderable(false)
+                ->searchable(false)
+                ->exportable(false)
+                ->printable(false)
+                ->width(35)
+                ->addClass('text-center align-middle');
+        }
+
+        return array_merge($columns, [
+            Column::make('DT_RowIndex')->title('No')->orderable(false)->searchable(false)->width(40)->addClass('text-center align-middle'),
+            Column::make('mahasiswa_info')->title('Mahasiswa')->name('nama_mahasiswa')->orderable(false)->addClass('align-middle'),
             Column::computed('lomba_kompetisi')->title('Lomba/Kompetisi')->addClass('align-middle'),
             Column::make('capaian_prestasi')->title('Prestasi')->addClass('text-center align-middle'),
             Column::make('tahun')->title('Tahun')->addClass('text-center align-middle'),
@@ -157,7 +189,7 @@ class PrestasiBelmawaDataTable extends DataTable
                   ->width('12%')
                   ->addClass('text-center align-middle')
                   ->title('Aksi'),
-        ];
+        ]);
     }
 
     /**

@@ -61,6 +61,9 @@
                     @endif
                 </div>
                 <div class="card-body">
+                    @if(!in_array(auth()->user()->role, ['kabid', 'pimpinan', 'wadek1']))
+                        <x-bulk-delete-bar table-id="kejuaraan-table" :delete-url="route('kejuaraan.bulk-destroy')" label="data Kejuaraan" />
+                    @endif
                     <div class="table-responsive">
                         {{ $dataTable->table(['class' => 'table table-hover align-middle w-100']) }}
                     </div>

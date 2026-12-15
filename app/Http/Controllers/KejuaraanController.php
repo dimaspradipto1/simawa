@@ -178,4 +178,23 @@ class KejuaraanController extends Controller
         return redirect()->route('kejuaraan.index')
             ->with('success', 'Data Kejuaraan berhasil dihapus.');
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $this->authorizeManageAccess();
+
+        $validated = $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:kejuaraans,id'],
+        ]);
+
+        $deletedCount = Kejuaraan::whereIn('id', $validated['ids'])->delete();
+        $message = "Sebanyak {$deletedCount} data Kejuaraan berhasil dihapus.";
+
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'deleted_count' => $deletedCount, 'message' => $message]);
+        }
+
+        return redirect()->route('kejuaraan.index')->with('success', $message);
+    }
 }

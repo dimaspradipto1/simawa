@@ -21,6 +21,9 @@ class TemplateLpjDataTable extends DataTable
     {
         return (new EloquentDataTable($query))
             ->addIndexColumn()
+            ->addColumn('checkbox', function ($row) {
+                return '<input type="checkbox" class="form-check-input row-checkbox" value="' . e($row->id) . '" aria-label="Pilih data #' . e($row->id) . '">';
+            })
             ->addColumn('nama_dokumen', function ($row) {
                 $html = '<div class="fw-bold text-dark">' . e($row->nama) . '</div>';
                 if (!empty($row->keterangan)) {
@@ -88,7 +91,7 @@ class TemplateLpjDataTable extends DataTable
 
                 return '<div class="action-btn-group" role="group">' . $btnDownload . $btnEdit . $btnDelete . '</div>';
             })
-            ->rawColumns(['nama_dokumen', 'kategori', 'tipe', 'sumber', 'is_active', 'action'])
+            ->rawColumns(['checkbox', 'nama_dokumen', 'kategori', 'tipe', 'sumber', 'is_active', 'action'])
             ->setRowId('id');
     }
 
@@ -111,8 +114,8 @@ class TemplateLpjDataTable extends DataTable
                     ->setTableId('templatelpj-table')
                     ->columns($this->getColumns())
                     ->minifiedAjax()
-                    ->orderBy(0, 'asc')
                     ->parameters([
+                        'order' => [],
                         'scrollX' => true,
                         'responsive' => true,
                         'language' => [
@@ -137,6 +140,14 @@ class TemplateLpjDataTable extends DataTable
     public function getColumns(): array
     {
         return [
+            Column::computed('checkbox')
+                ->title('<input type="checkbox" class="form-check-input select-all-checkbox" title="Pilih semua di halaman ini" aria-label="Pilih semua">')
+                ->orderable(false)
+                ->searchable(false)
+                ->exportable(false)
+                ->printable(false)
+                ->width(35)
+                ->addClass('text-center'),
             Column::make('DT_RowIndex')->title('No')->orderable(false)->searchable(false)->width(40)->addClass('text-center'),
             Column::make('nama_dokumen')->title('Nama Dokumen Template'),
             Column::make('kategori')->title('Kategori')->width(140),

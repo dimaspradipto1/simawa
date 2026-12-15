@@ -226,4 +226,21 @@ class InstitusiController extends Controller
         return redirect()->route('institusi.index')
             ->with('success', 'Data Institusi berhasil dihapus.');
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:institusis,id'],
+        ]);
+
+        $deletedCount = Institusi::whereIn('id', $validated['ids'])->delete();
+        $message = "Sebanyak {$deletedCount} data Institusi berhasil dihapus.";
+
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'deleted_count' => $deletedCount, 'message' => $message]);
+        }
+
+        return redirect()->route('institusi.index')->with('success', $message);
+    }
 }

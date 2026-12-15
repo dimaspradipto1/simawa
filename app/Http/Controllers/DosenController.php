@@ -336,4 +336,21 @@ class DosenController extends Controller
         return redirect()->route('dosen.index')
             ->with('success', "Import berhasil! {$importedCount} data dosen baru ditambahkan, {$updatedCount} data diperbarui.");
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids'   => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:dosens,id'],
+        ]);
+
+        $deletedCount = Dosen::whereIn('id', $validated['ids'])->delete();
+        $message = "Sebanyak {$deletedCount} data Dosen berhasil dihapus.";
+
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => true, 'deleted_count' => $deletedCount, 'message' => $message]);
+        }
+
+        return redirect()->route('dosen.index')->with('success', $message);
+    }
 }

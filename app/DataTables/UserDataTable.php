@@ -21,6 +21,12 @@ class UserDataTable extends DataTable
     {
         return (new EloquentDataTable($query))
             ->addIndexColumn()
+            ->addColumn('checkbox', function ($user) {
+                if (auth()->id() === $user->id) {
+                    return '<input type="checkbox" class="form-check-input" disabled title="Akun aktif tidak dapat dihapus">';
+                }
+                return '<input type="checkbox" class="form-check-input row-checkbox" value="' . e($user->id) . '" aria-label="Pilih pengguna ' . e($user->name) . '">';
+            })
             ->editColumn('name', function ($user) {
                 return '<div class="d-flex align-items-center gap-2">
                     <img src="' . e($user->avatar_url) . '" class="rounded-circle shadow-sm" style="width: 32px; height: 32px; object-fit: cover; flex-shrink: 0; border: 1px solid #e2e8f0;">
@@ -78,7 +84,7 @@ class UserDataTable extends DataTable
 
                 return '<div class="action-btn-group" role="group">' . $btnEdit . $btnDelete . '</div>';
             })
-            ->rawColumns(['name', 'email', 'role', 'is_active', 'action'])
+            ->rawColumns(['checkbox', 'name', 'email', 'role', 'is_active', 'action'])
             ->setRowId('id');
     }
 
@@ -101,8 +107,8 @@ class UserDataTable extends DataTable
                     ->setTableId('users-table')
                     ->columns($this->getColumns())
                     ->minifiedAjax()
-                    ->orderBy(1)
                     ->parameters([
+                        'order' => [],
                         'scrollX' => true,
                         'language' => [
                             'search' => 'Cari:',
@@ -126,6 +132,14 @@ class UserDataTable extends DataTable
     public function getColumns(): array
     {
         return [
+            Column::computed('checkbox')
+                ->title('<input type="checkbox" class="form-check-input select-all-checkbox" title="Pilih semua di halaman ini" aria-label="Pilih semua">')
+                ->orderable(false)
+                ->searchable(false)
+                ->exportable(false)
+                ->printable(false)
+                ->width(35)
+                ->addClass('text-center'),
             Column::make('DT_RowIndex')->title('No')->orderable(false)->searchable(false)->width(40),
             Column::make('name')->title('Nama Lengkap'),
             Column::make('email')->title('Email'),
