@@ -89,38 +89,61 @@
 
                 <div class="card shadow-sm border-0">
                     <div class="card-body p-4">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-                            <div>
-                                <h5 class="card-title fw-bold m-0 p-0 text-dark">Daftar Prestasi Mandiri</h5>
-                                <small class="text-muted">Kelola data prestasi mandiri, peserta mahasiswa, dan dosen pendamping dalam satu tempat.</small>
-                            </div>
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                @php
-                                    $templatesLpj = \App\Models\TemplateLpj::where('kategori', 'Prestasi Mandiri')
-                                        ->where('is_active', true)
-                                        ->get();
-                                    if ($templatesLpj->isEmpty()) {
-                                        $templatesLpj = \App\Models\TemplateLpj::where('kategori', 'Prestasi Mandiri')->get();
-                                    }
-                                @endphp
+                        <div class="mb-3">
+                            <h5 class="card-title fw-bold m-0 p-0 text-dark">Daftar Prestasi Mandiri</h5>
+                            <small class="text-muted">Kelola data prestasi mandiri, peserta mahasiswa, dan dosen pendamping dalam satu tempat.</small>
+                        </div>
 
+                        @php
+                            $templatesLpj = \App\Models\TemplateLpj::where('kategori', 'Prestasi Mandiri')
+                                ->where('is_active', true)
+                                ->get();
+                            if ($templatesLpj->isEmpty()) {
+                                $templatesLpj = \App\Models\TemplateLpj::where('kategori', 'Prestasi Mandiri')->get();
+                            }
+                        @endphp
+
+                        <!-- Unified Modern Search, Filter & Action Toolbar -->
+                        <div class="pm-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+                                <div class="pm-search-wrap">
+                                    <i class="bi bi-search pm-search-icon"></i>
+                                    <input type="text" id="filter-search" class="form-control bg-white"
+                                        placeholder="Cari lomba, cabang, peringkat, atau tahun...">
+                                    <button type="button" id="btn-clear-search" class="pm-search-clear" title="Hapus pencarian" aria-label="Hapus pencarian">
+                                        <i class="bi bi-x-circle-fill"></i>
+                                    </button>
+                                </div>
+                                <select id="filter-level" class="form-select pm-filter-select bg-white w-auto" aria-label="Filter Level">
+                                    <option value="">Semua Level</option>
+                                    <option value="Kabupaten/Kota">Kabupaten/Kota</option>
+                                    <option value="Provinsi">Provinsi</option>
+                                    <option value="Nasional">Nasional</option>
+                                    <option value="Internasional">Internasional</option>
+                                </select>
+                                <button type="button" id="btn-reset-filter" class="btn btn-sm btn-outline-secondary d-none" style="height: 38px; border-radius: 8px;">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                                </button>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center gap-2">
                                 @if($templatesLpj->isEmpty())
                                     <a href="{{ route('prestasi-mandiri.template-lpj') }}" target="_blank" rel="noopener noreferrer"
                                         class="btn btn-outline-primary btn-sm px-3 rounded-2 shadow-sm d-inline-flex align-items-center"
-                                        title="Download Template LPJ">
+                                        style="height: 38px;" title="Download Template LPJ">
                                         <i class="bi bi-file-earmark-word me-1"></i> Download Template LPJ
                                     </a>
                                 @elseif($templatesLpj->count() === 1)
                                     @php $tpl = $templatesLpj->first(); @endphp
                                     <a href="{{ $tpl->download_url }}" target="_blank" rel="noopener noreferrer"
                                         class="btn btn-outline-primary btn-sm px-3 rounded-2 shadow-sm d-inline-flex align-items-center"
-                                        title="{{ $tpl->nama }}">
+                                        style="height: 38px;" title="{{ $tpl->nama }}">
                                         <i class="bi {{ $tpl->tipe === 'link' ? 'bi-box-arrow-up-right' : 'bi-file-earmark-word' }} me-1"></i> {{ $tpl->nama }}
                                     </a>
                                 @else
                                     <div class="dropdown">
-                                        <button class="btn btn-outline-primary btn-sm px-3 rounded-2 shadow-sm d-inline-flex align-items-center dropdown-toggle" 
-                                                type="button" id="dropdownIndexLpj" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <button class="btn btn-outline-primary btn-sm px-3 rounded-2 shadow-sm d-inline-flex align-items-center dropdown-toggle"
+                                                type="button" id="dropdownIndexLpj" data-bs-toggle="dropdown" aria-expanded="false" style="height: 38px;">
                                             <i class="bi bi-file-earmark-arrow-down me-1"></i> Unduh Template ({{ $templatesLpj->count() }})
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="dropdownIndexLpj" style="min-width: 260px;">
@@ -140,61 +163,13 @@
                                     </div>
                                 @endif
 
-                                <!-- Unified Modern Search & Filter Toolbar -->
-                        <div class="pm-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                            <div class="pm-search-wrap">
-                                <i class="bi bi-search pm-search-icon"></i>
-                                <input type="text" id="filter-search" class="form-control bg-white"
-                                    placeholder="Cari lomba, cabang, peringkat, atau tahun...">
-                                <button type="button" id="btn-clear-search" class="pm-search-clear" title="Hapus pencarian" aria-label="Hapus pencarian">
-                                    <i class="bi bi-x-circle-fill"></i>
-                                </button>
-                            </div>
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                <select id="filter-level" class="form-select pm-filter-select bg-white" aria-label="Filter Level">
-                                    <option value="">Semua Level</option>
-                                    <option value="Kabupaten/Kota">Kabupaten/Kota</option>
-                                    <option value="Provinsi">Provinsi</option>
-                                    <option value="Nasional">Nasional</option>
-                                    <option value="Internasional">Internasional</option>
-                                </select>
-                                <button type="button" id="btn-reset-filter" class="btn btn-sm btn-outline-secondary d-none" style="height: 38px; border-radius: 8px;">
-                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-                                </button>
-                            </div>
-                        </div>
-
-                        @if(!in_array(auth()->user()->role, ['kabid', 'pimpinan', 'wadek1']))
-                                <a href="{{ route('prestasi-mandiri.create') }}"
-                                    class="btn btn-dark btn-sm px-3 rounded-2 shadow-sm"
-                                    style="background-color: #0f172a; border-color: #0f172a;">
-                                    <i class="bi bi-plus-lg me-1"></i>Tambah Data
-                                </a>
+                                @if(!in_array(auth()->user()->role, ['kabid', 'pimpinan', 'wadek1']))
+                                    <a href="{{ route('prestasi-mandiri.create') }}"
+                                        class="btn btn-dark btn-sm px-3 rounded-2 shadow-sm d-inline-flex align-items-center"
+                                        style="height: 38px; background-color: #0f172a; border-color: #0f172a;">
+                                        <i class="bi bi-plus-lg me-1"></i>Tambah Data
+                                    </a>
                                 @endif
-                            </div>
-                        </div>
-
-                        <!-- Unified Modern Search & Filter Toolbar -->
-                        <div class="pm-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                            <div class="pm-search-wrap">
-                                <i class="bi bi-search pm-search-icon"></i>
-                                <input type="text" id="filter-search" class="form-control bg-white"
-                                    placeholder="Cari lomba, cabang, peringkat, atau tahun...">
-                                <button type="button" id="btn-clear-search" class="pm-search-clear" title="Hapus pencarian" aria-label="Hapus pencarian">
-                                    <i class="bi bi-x-circle-fill"></i>
-                                </button>
-                            </div>
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                <select id="filter-level" class="form-select pm-filter-select bg-white" aria-label="Filter Level">
-                                    <option value="">Semua Level</option>
-                                    <option value="Kabupaten/Kota">Kabupaten/Kota</option>
-                                    <option value="Provinsi">Provinsi</option>
-                                    <option value="Nasional">Nasional</option>
-                                    <option value="Internasional">Internasional</option>
-                                </select>
-                                <button type="button" id="btn-reset-filter" class="btn btn-sm btn-outline-secondary d-none" style="height: 38px; border-radius: 8px;">
-                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-                                </button>
                             </div>
                         </div>
 
