@@ -10,21 +10,9 @@
             <li class="breadcrumb-item active">Edit Sertifikasi</li>
         </ol>
     </nav>
-    <p class="text-muted small">Perbarui data sertifikasi, mahasiswa, dan dosen pendamping.</p>
 </div><!-- End Page Title -->
 
 <section class="section">
-    <!-- SIMKATMAWA Soft Blue Header Banner -->
-    <div class="card border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);">
-        <div class="card-body p-4">
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 mb-2">
-                Edit Sertifikasi
-            </span>
-            <h5 class="fw-bold text-dark mb-1">Form sertifikasi terpadu</h5>
-            <p class="text-secondary small mb-0">Data mahasiswa dan dosen kini diisi langsung di form ini, sehingga tidak perlu berpindah halaman setelah data sertifikasi tersimpan.</p>
-        </div>
-    </div>
-
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
             <h6 class="fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Terdapat kesalahan input data:</h6>

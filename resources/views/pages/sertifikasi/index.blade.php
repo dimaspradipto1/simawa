@@ -9,7 +9,6 @@
                 <li class="breadcrumb-item active">Daftar Sertifikasi</li>
             </ol>
         </nav>
-        <p class="text-muted small">Kelola sertifikasi, peserta mahasiswa, dan dosen pendamping.</p>
     </div><!-- End Page Title -->
 
     <section class="section">
