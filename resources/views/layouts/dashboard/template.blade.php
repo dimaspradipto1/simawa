@@ -252,7 +252,39 @@
 
     <!-- SweetAlert2 Global -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @php $hadSessionSwalAlert = Session::has('alert.config'); @endphp
     @include('sweetalert::alert')
+
+    @if($errors->any() && !$hadSessionSwalAlert)
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const errors = @json($errors->all());
+                if (typeof Swal !== 'undefined' && errors.length > 0) {
+                    const listHtml = '<ul class="text-start mb-0 ps-3 small">' +
+                        errors.map(function (msg) {
+                            const div = document.createElement('div');
+                            div.textContent = msg;
+                            return '<li class="mb-1">' + div.innerHTML + '</li>';
+                        }).join('') +
+                        '</ul>';
+
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Periksa Kembali Input Anda!',
+                        html: '<p class="small text-muted mb-2">Terdapat beberapa kolom wajib atau format yang belum sesuai:</p>' + listHtml,
+                        confirmButtonColor: '#046B26',
+                        confirmButtonText: 'Baik, Saya Perbaiki'
+                    }).then(function () {
+                        const firstInvalid = document.querySelector('#main .is-invalid');
+                        if (firstInvalid) {
+                            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            firstInvalid.focus({ preventScroll: true });
+                        }
+                    });
+                }
+            });
+        </script>
+    @endif
 
     <!-- Global Client-Side File Size Validator -->
     <script>
@@ -347,6 +379,110 @@
                         }
                         return false;
                     }
+                }
+            }, true);
+
+            // 3. Global Client-Side Required / Validity Warning (untuk semua form berbintang merah *)
+            let invalidBatch = [];
+            let invalidTimer = null;
+
+            function getFieldLabel(el) {
+                if (el.id) {
+                    const explicitLabel = document.querySelector('label[for="' + CSS.escape(el.id) + '"]');
+                    if (explicitLabel) {
+                        return explicitLabel.textContent.replace(/\*/g, '').trim();
+                    }
+                }
+                const wrapper = el.closest('.mb-3, .mb-4, .col-md-6, .col-md-4, .col-md-12, .col-12, .form-group');
+                if (wrapper) {
+                    const lbl = wrapper.querySelector('label');
+                    if (lbl) {
+                        return lbl.textContent.replace(/\*/g, '').trim();
+                    }
+                }
+                return el.getAttribute('placeholder') || el.name || 'Kolom wajib';
+            }
+
+            document.addEventListener('invalid', function (e) {
+                const el = e.target;
+                const form = el && el.form;
+                if (!form || !el.closest('#main')) return;
+                if ((form.method || 'get').toLowerCase() === 'get' || form.hasAttribute('data-no-swal-validate')) return;
+
+                e.preventDefault();
+                el.classList.add('is-invalid');
+                invalidBatch.push(el);
+
+                if (!invalidTimer) {
+                    invalidTimer = setTimeout(function () {
+                        const fields = invalidBatch.slice();
+                        invalidBatch = [];
+                        invalidTimer = null;
+
+                        if (fields.length === 0) return;
+
+                        const firstEl = fields[0];
+                        const seen = new Set();
+                        const items = [];
+
+                        fields.forEach(function (f) {
+                            const label = getFieldLabel(f);
+                            const reason = f.validity.valueMissing
+                                ? 'wajib diisi'
+                                : (f.validity.typeMismatch ? 'format tidak valid' : (f.validationMessage || 'belum sesuai'));
+                            const key = label + '|' + reason;
+                            if (!seen.has(key)) {
+                                seen.add(key);
+                                items.push({ label: label, reason: reason });
+                            }
+                        });
+
+                        const maxShow = 6;
+                        const shown = items.slice(0, maxShow);
+                        const extra = items.length - shown.length;
+
+                        let html = '<p class="small text-muted mb-2">Mohon lengkapi kolom wajib bertanda bintang merah (<span class="text-danger fw-bold">*</span>) berikut:</p>';
+                        html += '<ul class="text-start mb-0 ps-3 small">';
+                        shown.forEach(function (it) {
+                            const d1 = document.createElement('div');
+                            d1.textContent = it.label;
+                            const d2 = document.createElement('div');
+                            d2.textContent = it.reason;
+                            html += '<li class="mb-1"><strong>' + d1.innerHTML + '</strong> — ' + d2.innerHTML + '</li>';
+                        });
+                        if (extra > 0) {
+                            html += '<li class="text-muted">... dan ' + extra + ' kolom lainnya.</li>';
+                        }
+                        html += '</ul>';
+
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Form Belum Lengkap!',
+                                html: html,
+                                confirmButtonColor: '#046B26',
+                                confirmButtonText: 'Baik, Saya Lengkapi'
+                            }).then(function () {
+                                firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                firstEl.focus({ preventScroll: true });
+                            });
+                        } else {
+                            firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            firstEl.focus();
+                        }
+                    }, 0);
+                }
+            }, true);
+
+            // Hapus highlight merah otomatis saat pengguna mulai mengisi/memperbaiki input
+            document.addEventListener('input', function (e) {
+                if (e.target && e.target.classList && e.target.classList.contains('is-invalid') && e.target.checkValidity()) {
+                    e.target.classList.remove('is-invalid');
+                }
+            }, true);
+            document.addEventListener('change', function (e) {
+                if (e.target && e.target.classList && e.target.classList.contains('is-invalid') && e.target.checkValidity()) {
+                    e.target.classList.remove('is-invalid');
                 }
             }, true);
         });
