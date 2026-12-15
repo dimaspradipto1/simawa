@@ -132,12 +132,25 @@
                         @endif
                     </dl>
 
+                    @if(!empty($dropboxLastError))
+                        <div class="alert alert-danger small py-2 mb-3">
+                            <strong>Error Terakhir:</strong> {{ $dropboxLastError }}
+                        </div>
+                    @endif
+
                     <div class="d-flex flex-wrap align-items-center gap-2 mt-auto pt-2">
                         <a href="{{ route('dropbox.connect') }}" class="btn btn-primary d-inline-flex align-items-center gap-2">
                             <i class="bi bi-dropbox"></i>
                             {{ !empty($isDropboxActive) ? 'Otorisasi Ulang Dropbox' : 'Hubungkan Dropbox' }}
                         </a>
                         @if(!empty($isDropboxActive))
+                            <form action="{{ route('dropbox.test-upload') }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-info d-inline-flex align-items-center gap-2">
+                                    <i class="bi bi-check2-circle"></i>
+                                    Test Upload
+                                </button>
+                            </form>
                             <form action="{{ route('dropbox.sync-local') }}" method="POST" class="d-inline">
                                 @csrf
                                 <button type="submit" class="btn btn-outline-primary d-inline-flex align-items-center gap-2">

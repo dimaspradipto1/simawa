@@ -108,6 +108,7 @@ class DropboxController extends Controller
             'redirect_uri'      => $this->dropboxService->getRedirectUri(),
             'base_folder'       => $this->dropboxService->getBaseFolder(),
             'account'           => $account,
+            'last_error'        => $this->dropboxService->getLastError(),
         ]);
     }
 
@@ -189,6 +190,42 @@ class DropboxController extends Controller
             );
         } else {
             Alert::info('Tidak Ada Berkas Lokal Baru', 'Tidak ditemukan berkas lokal baru yang perlu disinkronkan ke Dropbox.');
+        }
+
+        return redirect()->back();
+    }
+
+    /**
+     * Test uploading a small verification file directly to Dropbox.
+     */
+    public function testUpload(Request $request)
+    {
+        if (!auth()->check() || !in_array(auth()->user()->role, ['superadmin', 'adminbkak'])) {
+            abort(403, 'Akses khusus administrator.');
+        }
+
+        if (!$this->dropboxService->isConnected()) {
+            Alert::error('Dropbox Belum Terhubung', 'Silakan klik "Hubungkan Dropbox" terlebih dahulu.');
+            return redirect()->back();
+        }
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'simawa_dropbox_test_');
+        file_put_contents($tmpFile, 'Test koneksi upload SIMAWA UIS ke Dropbox pada ' . now()->toDateTimeString());
+
+        try {
+            $result = $this->dropboxService->upload($tmpFile, 'test', 'admin', 'test_koneksi_simawa.txt');
+        } finally {
+            @unlink($tmpFile);
+        }
+
+        if ($result['dropbox']) {
+            Alert::success(
+                'Test Upload Dropbox Berhasil!',
+                "Berkas uji berhasil masuk ke Dropbox pada path: {$result['path']}"
+            );
+        } else {
+            $errorDetail = $result['error'] ?? $this->dropboxService->getLastError() ?? 'Tidak diketahui. Periksa permission files.content.write di Dropbox App Console lalu Otorisasi Ulang.';
+            Alert::error('Test Upload Dropbox Gagal', $errorDetail);
         }
 
         return redirect()->back();

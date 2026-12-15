@@ -115,5 +115,6 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::get('/dropbox/connect', [DropboxController::class, 'connect'])->name('dropbox.connect');
     Route::get('/dropbox/status', [DropboxController::class, 'status'])->name('dropbox.status');
     Route::post('/dropbox/sync-local', [DropboxController::class, 'syncLocal'])->name('dropbox.sync-local');
+    Route::post('/dropbox/test-upload', [DropboxController::class, 'testUpload'])->name('dropbox.test-upload');
     Route::post('/dropbox/disconnect', [DropboxController::class, 'disconnect'])->name('dropbox.disconnect');
 });

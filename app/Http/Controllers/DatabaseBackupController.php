@@ -35,6 +35,7 @@ class DatabaseBackupController extends Controller
             'isDropboxActive'     => $isDropboxActive,
             'dropboxAccount'      => $dropboxAccount,
             'dropboxBaseFolder'   => $dropboxService->getBaseFolder(),
+            'dropboxLastError'    => $dropboxService->getLastError(),
         ]);
     }
 

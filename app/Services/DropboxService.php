@@ -14,6 +14,21 @@ class DropboxService
 {
     private const TOKEN_CACHE_KEY = 'dropbox_token_valid';
     private const ACCOUNT_CACHE_KEY = 'dropbox_account_info';
+    private const LAST_ERROR_CACHE_KEY = 'dropbox_last_error';
+
+    public function getLastError(): ?string
+    {
+        return Cache::get(self::LAST_ERROR_CACHE_KEY);
+    }
+
+    protected function setLastError(?string $message): void
+    {
+        if ($message === null) {
+            Cache::forget(self::LAST_ERROR_CACHE_KEY);
+        } else {
+            Cache::put(self::LAST_ERROR_CACHE_KEY, $message, 3600);
+        }
+    }
 
     /**
      * Path to persistent runtime token file (works seamlessly even when config is cached).
@@ -119,6 +134,7 @@ class DropboxService
 
         Cache::forget(self::TOKEN_CACHE_KEY);
         Cache::forget(self::ACCOUNT_CACHE_KEY);
+        Cache::forget(self::LAST_ERROR_CACHE_KEY);
     }
 
     /**
@@ -138,6 +154,7 @@ class DropboxService
 
         Cache::forget(self::TOKEN_CACHE_KEY);
         Cache::forget(self::ACCOUNT_CACHE_KEY);
+        Cache::forget(self::LAST_ERROR_CACHE_KEY);
     }
 
     /**
@@ -429,15 +446,19 @@ class DropboxService
             }
 
             if ($response->failed()) {
-                Log::error('Dropbox upload failed: ' . $response->body());
+                $err = $response->body();
+                $this->setLastError("Upload gagal (HTTP {$response->status()}): {$err}");
+                Log::error('Dropbox upload failed: ' . $err);
                 return [
                     'dropbox' => false,
                     'path'    => null,
                     'url'     => null,
                     'name'    => $safeFilename,
+                    'error'   => $this->getLastError(),
                 ];
             }
 
+            $this->setLastError(null);
             $uploaded = $response->json();
             $pathDisplay = $uploaded['path_display'] ?? $dropboxPath;
             $sharedUrl = $this->createOrGetSharedLink($pathDisplay, $token);
@@ -449,14 +470,17 @@ class DropboxService
                 'path'    => $pathDisplay,
                 'url'     => $sharedUrl,
                 'name'    => $safeFilename,
+                'error'   => null,
             ];
         } catch (Throwable $e) {
+            $this->setLastError('Dropbox Upload Exception: ' . $e->getMessage());
             Log::error('Dropbox Upload Error: ' . $e->getMessage());
             return [
                 'dropbox' => false,
                 'path'    => null,
                 'url'     => null,
                 'name'    => $safeFilename,
+                'error'   => $this->getLastError(),
             ];
         }
     }
