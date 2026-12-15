@@ -183,8 +183,6 @@
     @include('layouts.dashboard.sidebar')
 
     <main id="main" class="main">
-        @include('sweetalert::alert')
-
         @if(session('error'))
             <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm border-0 mb-3" role="alert">
                 <i class="bi bi-exclamation-triangle-fill fs-5 me-2 flex-shrink-0"></i>
@@ -223,6 +221,7 @@
 
     <!-- SweetAlert2 Global -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @include('sweetalert::alert')
 
     <!-- Global Client-Side File Size Validator -->
     <script>

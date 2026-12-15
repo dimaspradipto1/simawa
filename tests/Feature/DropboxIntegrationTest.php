@@ -140,4 +140,17 @@ class DropboxIntegrationTest extends TestCase
         $this->assertEquals('/SIMAWA/sertifikat/2026_12_15_admin_sertifikat.pdf', $result['path']);
         $this->assertEquals('https://www.dropbox.com/scl/fi/abc123/sertifikat.pdf?dl=0', $result['url']);
     }
+
+    public function test_sweetalert_renders_unwrapped_title_text_and_icon(): void
+    {
+        $admin = User::factory()->create(['role' => 'superadmin']);
+        \RealRashid\SweetAlert\Facades\Alert::success('Test Upload Dropbox Berhasil!', 'Berkas uji berhasil masuk ke Dropbox.');
+
+        $response = $this->actingAs($admin)->get(route('database-backup.index'));
+        $response->assertStatus(200);
+        $response->assertSee('"title":"Test Upload Dropbox Berhasil!"', false);
+        $response->assertSee('"text":"Berkas uji berhasil masuk ke Dropbox."', false);
+        $response->assertSee('"icon":"success"', false);
+        $response->assertDontSee('"type":"config"', false);
+    }
 }
