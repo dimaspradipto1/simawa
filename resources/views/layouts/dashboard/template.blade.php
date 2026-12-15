@@ -173,6 +173,37 @@
             border-color: #2563eb !important;
             color: #ffffff !important;
         }
+
+        /* Always align DataTables pagination flush right across all modules */
+        .dt-container .dt-layout-end,
+        .dt-container .dt-paging,
+        .dataTables_wrapper .dataTables_paginate {
+            display: flex !important;
+            justify-content: flex-end !important;
+            margin-left: auto !important;
+        }
+
+        .dt-container .dt-paging ul.pagination,
+        .dataTables_wrapper .dataTables_paginate ul.pagination {
+            justify-content: flex-end !important;
+            margin-bottom: 0 !important;
+        }
+
+        .dt-container > .row:last-child,
+        .dataTables_wrapper > .row:last-child {
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+
+        .dt-container > .row:last-child > div:last-child,
+        .dataTables_wrapper > .row:last-child > div:last-child {
+            margin-left: auto !important;
+            display: flex !important;
+            justify-content: flex-end !important;
+        }
     </style>
 
 </head>
