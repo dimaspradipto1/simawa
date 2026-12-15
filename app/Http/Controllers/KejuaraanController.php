@@ -106,6 +106,16 @@ class KejuaraanController extends Controller
             ? ($request->input('status', 'Terverifikasi'))
             : 'Submitted';
 
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateKejuaraan(
+            $validated['nama_ajang'],
+            $validated['tahun'] ?? null,
+            $validated['tingkat_level'] ?? null
+        )) {
+            $msg = 'Data Kejuaraan / Ajang dengan nama, tahun, dan tingkat yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_ajang' => $msg]);
+        }
+
         Kejuaraan::create($validated);
 
         return redirect()->route('kejuaraan.index')
@@ -156,6 +166,17 @@ class KejuaraanController extends Controller
             'url_ajang.required'    => 'URL Ajang wajib diisi.',
             'tahun.required'        => 'Tahun kegiatan wajib diisi.',
         ]);
+
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateKejuaraan(
+            $validated['nama_ajang'],
+            $validated['tahun'] ?? null,
+            $validated['tingkat_level'] ?? null,
+            $kejuaraan->id
+        )) {
+            $msg = 'Data Kejuaraan / Ajang dengan nama, tahun, dan tingkat yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_ajang' => $msg]);
+        }
 
         $kejuaraan->update($validated);
 

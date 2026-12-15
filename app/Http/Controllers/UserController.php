@@ -77,6 +77,15 @@ class UserController extends Controller
             $validated['photo_profile'] = $file->storeAs('profiles', $fileName, 'public');
         }
 
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateUser(
+            $validated['email'] ?? null,
+            $validated['nim'] ?? null
+        )) {
+            $msg = 'Pengguna dengan Email atau NIM yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['email' => $msg]);
+        }
+
         User::create($validated);
 
         return redirect()->route('users.index')
@@ -150,6 +159,16 @@ class UserController extends Controller
             $file = $request->file('photo_profile');
             $fileName = 'profile_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
             $validated['photo_profile'] = $file->storeAs('profiles', $fileName, 'public');
+        }
+
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateUser(
+            $validated['email'] ?? null,
+            $validated['nim'] ?? null,
+            $user->id
+        )) {
+            $msg = 'Pengguna dengan Email atau NIM yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['email' => $msg]);
         }
 
         $user->update($validated);

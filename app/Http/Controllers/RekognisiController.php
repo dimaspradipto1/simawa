@@ -128,6 +128,16 @@ class RekognisiController extends Controller
             ? ($request->input('status', 'Terverifikasi'))
             : 'Submitted';
 
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateRekognisi(
+            $validated['nama_rekognisi'],
+            $validated['tahun'] ?? null,
+            $validated['data_mahasiswa'] ?? []
+        )) {
+            $msg = 'Data Rekognisi dengan nama, tahun, dan mahasiswa yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_rekognisi' => $msg]);
+        }
+
         Rekognisi::create($validated);
 
         return redirect()->route('rekognisi.index')
@@ -238,6 +248,17 @@ class RekognisiController extends Controller
         $validated['data_dosen'] = $dosen;
         if (!empty($validated['tanggal_sertifikat'])) {
             $validated['tahun'] = Carbon::parse($validated['tanggal_sertifikat'])->year;
+        }
+
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateRekognisi(
+            $validated['nama_rekognisi'],
+            $validated['tahun'] ?? null,
+            $validated['data_mahasiswa'] ?? [],
+            $rekognisi->id
+        )) {
+            $msg = 'Data Rekognisi dengan nama, tahun, dan mahasiswa yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_rekognisi' => $msg]);
         }
 
         $rekognisi->update($validated);

@@ -160,6 +160,16 @@ class SkpMahasiswaController extends Controller
             }
         }
 
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateSkp(
+            (int) $validated['user_id'],
+            $validated['nama_kegiatan'],
+            $validated['tanggal_kegiatan'] ?? null
+        )) {
+            $msg = 'Pengajuan SKP untuk kegiatan dan tanggal yang sama sudah pernah diajukan.';
+            Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_kegiatan' => $msg]);
+        }
+
         $validated['status'] = 'Pending';
 
         $skp = SkpKegiatan::create($validated);
@@ -265,6 +275,17 @@ class SkpMahasiswaController extends Controller
         if ($skp->status === 'Ditolak') {
             $validated['status'] = 'Pending';
             $validated['catatan_verifikator'] = null;
+        }
+
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateSkp(
+            (int) $skp->user_id,
+            $validated['nama_kegiatan'],
+            $validated['tanggal_kegiatan'] ?? null,
+            $skp->id
+        )) {
+            $msg = 'Pengajuan SKP untuk kegiatan dan tanggal yang sama sudah pernah diajukan.';
+            Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_kegiatan' => $msg]);
         }
 
         $skp->update($validated);

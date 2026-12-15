@@ -105,6 +105,16 @@ class LogoProdiController extends Controller
         $validated['logo'] = $file->storeAs('logo-prodi', $fileName, 'public');
         $validated['is_active'] = $request->boolean('is_active', true);
 
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateLogoProdi(
+            $validated['kategori'] ?? null,
+            $validated['nama_organisasi'] ?? null,
+            $validated['program_studi'] ?? null
+        )) {
+            $msg = 'Logo Ormawa / Program Studi dengan kategori, nama organisasi, dan prodi yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_organisasi' => $msg]);
+        }
+
         LogoProdi::create($validated);
 
         return redirect()->route('logo-prodi.index')
@@ -169,6 +179,17 @@ class LogoProdiController extends Controller
         }
 
         $validated['is_active'] = $request->boolean('is_active', true);
+
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateLogoProdi(
+            $validated['kategori'] ?? null,
+            $validated['nama_organisasi'] ?? null,
+            $validated['program_studi'] ?? null,
+            $logoProdi->id
+        )) {
+            $msg = 'Logo Ormawa / Program Studi dengan kategori, nama organisasi, dan prodi yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_organisasi' => $msg]);
+        }
 
         $logoProdi->update($validated);
 

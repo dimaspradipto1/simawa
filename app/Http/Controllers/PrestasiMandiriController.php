@@ -247,6 +247,17 @@ class PrestasiMandiriController extends Controller
         $existingColumns = Schema::getColumnListing('prestasi_mandiris');
         $dataToSave = array_intersect_key($validated, array_flip($existingColumns));
 
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicatePrestasiMandiri(
+            $validated['nama_kompetisi'],
+            $validated['nama_cabang'],
+            $validated['tahun'],
+            $mahasiswa
+        )) {
+            $msg = 'Data Prestasi Mandiri dengan kompetisi, cabang, tahun, dan mahasiswa yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_kompetisi' => $msg]);
+        }
+
         PrestasiMandiri::create($dataToSave);
 
         return redirect()->route('prestasi-mandiri.index')
@@ -468,6 +479,18 @@ class PrestasiMandiriController extends Controller
         PrestasiMandiri::ensureSchemaCompatibility();
         $existingColumns = Schema::getColumnListing('prestasi_mandiris');
         $dataToSave = array_intersect_key($validated, array_flip($existingColumns));
+
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicatePrestasiMandiri(
+            $validated['nama_kompetisi'],
+            $validated['nama_cabang'],
+            $validated['tahun'],
+            $mahasiswa,
+            $prestasiMandiri->id
+        )) {
+            $msg = 'Data Prestasi Mandiri dengan kompetisi, cabang, tahun, dan mahasiswa yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_kompetisi' => $msg]);
+        }
 
         $prestasiMandiri->update($dataToSave);
 

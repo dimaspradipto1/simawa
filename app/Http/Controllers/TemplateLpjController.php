@@ -84,6 +84,15 @@ class TemplateLpjController extends Controller implements HasMiddleware
             $filePath = $file->storeAs('templates', $storedName, 'public');
         }
 
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateTemplateLpj(
+            $validated['kategori'],
+            $validated['nama']
+        )) {
+            $msg = 'Template LPJ dengan kategori dan nama dokumen yang sama sudah terdaftar.';
+            Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama' => $msg]);
+        }
+
         TemplateLpj::create([
             'nama'       => $validated['nama'],
             'kategori'   => $validated['kategori'],
@@ -159,6 +168,16 @@ class TemplateLpjController extends Controller implements HasMiddleware
             $fileName = $file->getClientOriginalName();
             $storedName = time() . '_' . preg_replace('/[^A-Za-z0-9\._-]/', '', $fileName);
             $filePath = $file->storeAs('templates', $storedName, 'public');
+        }
+
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateTemplateLpj(
+            $validated['kategori'],
+            $validated['nama'],
+            $templateLpj->id
+        )) {
+            $msg = 'Template LPJ dengan kategori dan nama dokumen yang sama sudah terdaftar.';
+            Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama' => $msg]);
         }
 
         $templateLpj->update([

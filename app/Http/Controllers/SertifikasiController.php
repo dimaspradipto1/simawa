@@ -119,6 +119,16 @@ class SertifikasiController extends Controller
             ? ($request->input('status', 'Terverifikasi'))
             : 'Submitted';
 
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateSertifikasi(
+            $validated['nama_sertifikasi'],
+            $validated['tahun'] ?? null,
+            $validated['data_mahasiswa'] ?? []
+        )) {
+            $msg = 'Data Sertifikasi dengan nama, tahun, dan mahasiswa yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_sertifikasi' => $msg]);
+        }
+
         Sertifikasi::create($validated);
 
         return redirect()->route('sertifikasi.index')
@@ -227,6 +237,17 @@ class SertifikasiController extends Controller
         $validated['data_dosen'] = $dosen;
         if (!empty($validated['tanggal_sertifikat'])) {
             $validated['tahun'] = Carbon::parse($validated['tanggal_sertifikat'])->year;
+        }
+
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateSertifikasi(
+            $validated['nama_sertifikasi'],
+            $validated['tahun'] ?? null,
+            $validated['data_mahasiswa'] ?? [],
+            $sertifikasi->id
+        )) {
+            $msg = 'Data Sertifikasi dengan nama, tahun, dan mahasiswa yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_sertifikasi' => $msg]);
         }
 
         $sertifikasi->update($validated);

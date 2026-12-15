@@ -71,6 +71,16 @@ class DosenController extends Controller
             'status.required'     => 'Status dosen wajib dipilih.',
         ]);
 
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateDosen(
+            $validated['nidn_nuptk'] ?? null,
+            $validated['nama_dosen'],
+            $validated['program_studi'] ?? null
+        )) {
+            $msg = 'Data Dosen dengan NIDN/NUPTK atau Nama & Program Studi yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_dosen' => $msg]);
+        }
+
         Dosen::create($validated);
 
         return redirect()->route('dosen.index')
@@ -110,6 +120,17 @@ class DosenController extends Controller
             'nama_dosen.required' => 'Nama Dosen wajib diisi.',
             'status.required'     => 'Status dosen wajib dipilih.',
         ]);
+
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateDosen(
+            $validated['nidn_nuptk'] ?? null,
+            $validated['nama_dosen'],
+            $validated['program_studi'] ?? null,
+            $dosen->id
+        )) {
+            $msg = 'Data Dosen dengan NIDN/NUPTK atau Nama & Program Studi yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_dosen' => $msg]);
+        }
 
         $dosen->update($validated);
 

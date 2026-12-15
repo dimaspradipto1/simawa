@@ -116,6 +116,15 @@ class InstitusiController extends Controller
             'link_penghargaan'     => $request->input('link_penghargaan', []),
         ];
 
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateInstitusi(
+            $validated['kode_pt'] ?? null,
+            $validated['nama_pt']
+        )) {
+            $msg = 'Data Institusi dengan Kode PT atau Nama Perguruan Tinggi yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_pt' => $msg]);
+        }
+
         Institusi::create($validated);
 
         return redirect()->route('institusi.index')
@@ -205,6 +214,16 @@ class InstitusiController extends Controller
             'penghargaan'          => $request->input('indikator_penghargaan', []),
             'link_penghargaan'     => $request->input('link_penghargaan', []),
         ];
+
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicateInstitusi(
+            $validated['kode_pt'] ?? null,
+            $validated['nama_pt'],
+            $institusi->id
+        )) {
+            $msg = 'Data Institusi dengan Kode PT atau Nama Perguruan Tinggi yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_pt' => $msg]);
+        }
 
         $institusi->update($validated);
 

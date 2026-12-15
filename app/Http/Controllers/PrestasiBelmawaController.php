@@ -112,6 +112,17 @@ class PrestasiBelmawaController extends Controller
             ? ($request->input('status', 'Terverifikasi'))
             : 'Submitted';
 
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicatePrestasiBelmawa(
+            $validated['nama_lomba'],
+            $validated['tahun'] ?? null,
+            $validated['nim'] ?? null,
+            $validated['nama_mahasiswa'] ?? null
+        )) {
+            $msg = 'Data Prestasi Belmawa untuk lomba, tahun, dan mahasiswa yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_lomba' => $msg]);
+        }
+
         PrestasiBelmawa::create($validated);
 
         return redirect()->route('prestasi-belmawa.index')
@@ -187,6 +198,18 @@ class PrestasiBelmawaController extends Controller
         $user = auth()->user();
         if ($user && $user->role === 'mahasiswa') {
             $validated['nama_mahasiswa'] = $user->name;
+        }
+
+        if (app(\App\Services\DuplicateGuardService::class)->findDuplicatePrestasiBelmawa(
+            $validated['nama_lomba'],
+            $validated['tahun'] ?? null,
+            $validated['nim'] ?? null,
+            $validated['nama_mahasiswa'] ?? null,
+            $prestasiBelmawa->id
+        )) {
+            $msg = 'Data Prestasi Belmawa untuk lomba, tahun, dan mahasiswa yang sama sudah terdaftar.';
+            \RealRashid\SweetAlert\Facades\Alert::warning('Data Duplikat Terdeteksi!', $msg);
+            return back()->withInput()->withErrors(['nama_lomba' => $msg]);
         }
 
         $prestasiBelmawa->update($validated);
