@@ -54,13 +54,6 @@
             <i class="bi bi-circle"></i><span>Prestasi Mandiri</span>
           </a>
         </li>
-        @if(!in_array(auth()->user()->role, ['mahasiswa', 'kabid']))
-          <li>
-            <a href="{{ route('template-lpj.index') }}" class="{{ request()->routeIs('template-lpj.*') ? 'active' : '' }}">
-              <i class="bi bi-circle"></i><span>Template LPJ</span>
-            </a>
-          </li>
-        @endif
 
         @if(in_array(auth()->user()->role, ['superadmin', 'adminbkak', 'kabid', 'staff', 'pimpinan', 'prodi', 'mahasiswa']))
           <li>
@@ -71,6 +64,14 @@
           <li>
             <a href="{{ route('sertifikasi.index') }}" class="{{ request()->routeIs('sertifikasi.*') ? 'active' : '' }}">
               <i class="bi bi-circle"></i><span>Sertifikasi</span>
+            </a>
+          </li>
+        @endif
+
+        @if(!in_array(auth()->user()->role, ['mahasiswa', 'kabid']))
+          <li>
+            <a href="{{ route('template-lpj.index') }}" class="{{ request()->routeIs('template-lpj.*') ? 'active' : '' }}">
+              <i class="bi bi-circle"></i><span>Template LPJ</span>
             </a>
           </li>
         @endif
