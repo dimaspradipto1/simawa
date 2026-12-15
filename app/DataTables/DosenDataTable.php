@@ -90,7 +90,17 @@ class DosenDataTable extends DataTable
                     ->selectStyleSingle()
                     ->parameters([
                         'language' => [
-                            'url' => 'https://cdn.datatables.net/plug-ins/1.10.25/i18n/Indonesian.json'
+                            'search' => 'Cari:',
+                            'lengthMenu' => 'Tampilkan _MENU_ data',
+                            'zeroRecords' => 'Belum ada data dosen',
+                            'info' => 'Menampilkan _START_ - _END_ dari _TOTAL_ data',
+                            'infoEmpty' => 'Tidak ada data tersedia',
+                            'paginate' => [
+                                'first' => '<i class="bi bi-chevron-double-left" title="Awal"></i>',
+                                'last' => '<i class="bi bi-chevron-double-right" title="Akhir"></i>',
+                                'next' => '<i class="bi bi-chevron-right" title="Selanjutnya"></i>',
+                                'previous' => '<i class="bi bi-chevron-left" title="Sebelumnya"></i>',
+                            ],
                         ],
                         'dom' => "<'row mb-3 align-items-center'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6 d-flex justify-content-end'f>>" .
                                  "<'row'<'col-sm-12'tr>>" .

@@ -236,10 +236,10 @@ $(document).ready(function() {
             lengthMenu: "Tampilkan _MENU_ baris",
             info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
             paginate: {
-                first: "Awal",
-                last: "Akhir",
-                next: "►",
-                previous: "◄"
+                first: '<i class="bi bi-chevron-double-left" title="Awal"></i>',
+                last: '<i class="bi bi-chevron-double-right" title="Akhir"></i>',
+                next: '<i class="bi bi-chevron-right" title="Selanjutnya"></i>',
+                previous: '<i class="bi bi-chevron-left" title="Sebelumnya"></i>'
             }
         }
     });

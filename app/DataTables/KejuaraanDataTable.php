@@ -121,10 +121,10 @@ class KejuaraanDataTable extends DataTable
                             'infoEmpty'      => 'Belum ada laporan kejuaraan yang cocok.',
                             'zeroRecords'    => 'Belum ada laporan kejuaraan yang cocok.',
                             'paginate'       => [
-                                'first'    => 'Pertama',
-                                'last'     => 'Terakhir',
-                                'next'     => 'Selanjutnya',
-                                'previous' => 'Sebelumnya'
+                                'first'    => '<i class="bi bi-chevron-double-left" title="Awal"></i>',
+                                'last'     => '<i class="bi bi-chevron-double-right" title="Akhir"></i>',
+                                'next'     => '<i class="bi bi-chevron-right" title="Selanjutnya"></i>',
+                                'previous' => '<i class="bi bi-chevron-left" title="Sebelumnya"></i>'
                             ]
                         ],
                     ]);

@@ -164,10 +164,10 @@ class PrestasiMandiriDataTable extends DataTable
                             'info' => 'Menampilkan _START_ - _END_ dari _TOTAL_ data',
                             'infoEmpty' => 'Tidak ada data tersedia',
                             'paginate' => [
-                                'first' => 'Awal',
-                                'last' => 'Akhir',
-                                'next' => 'Selanjutnya',
-                                'previous' => 'Sebelumnya'
+                                'first' => '<i class="bi bi-chevron-double-left" title="Awal"></i>',
+                                'last' => '<i class="bi bi-chevron-double-right" title="Akhir"></i>',
+                                'next' => '<i class="bi bi-chevron-right" title="Selanjutnya"></i>',
+                                'previous' => '<i class="bi bi-chevron-left" title="Sebelumnya"></i>'
                             ]
                         ]
                     ]);
