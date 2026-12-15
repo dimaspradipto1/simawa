@@ -300,7 +300,7 @@
             @endif
             <div class="input-group">
               <span class="input-group-text bg-light text-secondary"><i class="bi bi-upload"></i></span>
-              <input type="file" class="form-control @error('file_dokumen_sertifikat') is-invalid @enderror" id="file_dokumen_sertifikat" name="file_dokumen_sertifikat" accept=".pdf,.jpg,.jpeg,.png">
+              <input type="file" class="form-control @error('file_dokumen_sertifikat') is-invalid @enderror" id="file_dokumen_sertifikat" name="file_dokumen_sertifikat" data-max-size="20" accept=".pdf,.jpg,.jpeg,.png">
             </div>
             <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Format: .pdf, .jpg, .jpeg, .png (Maks. 20 MB). Kosongkan jika tidak ingin mengganti.</small>
           </div>
@@ -344,7 +344,7 @@
             @endif
             <div class="input-group">
               <span class="input-group-text bg-light text-secondary"><i class="bi bi-image"></i></span>
-              <input type="file" class="form-control @error('file_foto_upp') is-invalid @enderror" id="file_foto_upp" name="file_foto_upp" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+              <input type="file" class="form-control @error('file_foto_upp') is-invalid @enderror" id="file_foto_upp" name="file_foto_upp" data-max-size="10" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
             </div>
             <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Format: .png, .jpg, .jpeg (Maks. 10 MB). Kosongkan jika tidak ingin mengganti.</small>
           </div>
@@ -386,7 +386,7 @@
             @endif
             <div class="input-group">
               <span class="input-group-text bg-light text-secondary"><i class="bi bi-upload"></i></span>
-              <input type="file" class="form-control @error('file_dokumen_lpj') is-invalid @enderror" id="file_dokumen_lpj" name="file_dokumen_lpj" accept=".pdf,.doc,.docx,.zip">
+              <input type="file" class="form-control @error('file_dokumen_lpj') is-invalid @enderror" id="file_dokumen_lpj" name="file_dokumen_lpj" data-max-size="20" accept=".pdf,.doc,.docx,.zip">
             </div>
             <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Format: .pdf, .docx, .doc, .zip (Maks. 20 MB). Kosongkan jika tidak ingin mengganti.</small>
           </div>
@@ -431,7 +431,7 @@
             @endif
             <div class="input-group">
               <span class="input-group-text bg-light text-secondary"><i class="bi bi-person-badge"></i></span>
-              <input type="file" class="form-control @error('file_ktm') is-invalid @enderror" id="file_ktm" name="file_ktm" accept=".pdf,.jpg,.jpeg,.png">
+              <input type="file" class="form-control @error('file_ktm') is-invalid @enderror" id="file_ktm" name="file_ktm" data-max-size="10" accept=".pdf,.jpg,.jpeg,.png">
             </div>
             <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Format: .pdf, .jpg, .jpeg, .png (Maks. 10 MB). Kosongkan jika tidak ingin mengganti.</small>
           </div>
@@ -464,7 +464,7 @@
             @endif
             <div class="input-group">
               <span class="input-group-text bg-light text-secondary"><i class="bi bi-file-earmark-arrow-up"></i></span>
-              <input type="file" class="form-control @error('file_pengajuan_reward') is-invalid @enderror" id="file_pengajuan_reward" name="file_pengajuan_reward" accept=".pdf,.doc,.docx">
+              <input type="file" class="form-control @error('file_pengajuan_reward') is-invalid @enderror" id="file_pengajuan_reward" name="file_pengajuan_reward" data-max-size="20" accept=".pdf,.doc,.docx">
             </div>
             <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Format: .pdf, .docx, .doc (Maks. 20 MB). Kosongkan jika tidak ingin mengganti.</small>
           </div>
@@ -497,7 +497,7 @@
             @endif
             <div class="input-group">
               <span class="input-group-text bg-light text-secondary"><i class="bi bi-file-earmark-check"></i></span>
-              <input type="file" class="form-control @error('file_surat_tugas') is-invalid @enderror" id="file_surat_tugas" name="file_surat_tugas" accept=".pdf,.doc,.docx">
+              <input type="file" class="form-control @error('file_surat_tugas') is-invalid @enderror" id="file_surat_tugas" name="file_surat_tugas" data-max-size="20" accept=".pdf,.doc,.docx">
             </div>
             <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Surat Tugas WR III atau Wakil Dekan I. Format: .pdf, .docx, .doc (Maks. 20 MB). Kosongkan jika tidak ingin mengganti.</small>
           </div>

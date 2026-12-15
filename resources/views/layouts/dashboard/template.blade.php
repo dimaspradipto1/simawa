@@ -224,9 +224,32 @@
     <!-- SweetAlert2 Global -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    <!-- Global Client-Side File Size Validator (Maksimal 2 MB untuk Gambar / Logo) -->
+    <!-- Global Client-Side File Size Validator -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            function resolveMaxFileSizeMB(input) {
+                if (input.dataset && input.dataset.maxSize) {
+                    const parsed = parseFloat(input.dataset.maxSize);
+                    if (!isNaN(parsed) && parsed > 0) return parsed;
+                }
+
+                const name = (input.name || '').toLowerCase();
+                if (name === 'file_sql' || name === 'file_zip') {
+                    return 100;
+                }
+                if (name.includes('dokumen') || name.includes('document') || name.includes('pengajuan_reward') || name.includes('surat_tugas')) {
+                    return 20;
+                }
+                if (name.includes('foto_upp') || name.includes('ktm') || name.includes('file_bukti')) {
+                    return 10;
+                }
+                if (name === 'file') {
+                    return 5;
+                }
+
+                return 2;
+            }
+
             // 1. Validasi saat user memilih file
             document.addEventListener('change', function (e) {
                 if (!e.target || e.target.type !== 'file') return;
@@ -234,16 +257,7 @@
                 const file = input.files && input.files[0];
                 if (!file) return;
 
-                // Tentukan batas maksimal dalam MB (default: 2 MB untuk image/logo)
-                let maxMB = 2;
-                if (input.dataset.maxSize) {
-                    maxMB = parseFloat(input.dataset.maxSize);
-                } else if (input.name && (input.name.includes('dokumen') || input.name.includes('document'))) {
-                    maxMB = 20;
-                } else if (input.name && input.name === 'file') {
-                    maxMB = 5;
-                }
-
+                const maxMB = resolveMaxFileSizeMB(input);
                 const maxBytes = maxMB * 1024 * 1024;
                 if (file.size > maxBytes) {
                     e.preventDefault();
@@ -267,7 +281,7 @@
                         Swal.fire({
                             icon: 'warning',
                             title: 'Ukuran File Terlalu Besar!',
-                            html: `File yang Anda pilih berukuran <strong>${actualMB} MB</strong>.<br>Batas maksimal ukuran file adalah <strong>${maxMB} MB</strong>.<br><br><span class="text-secondary small">Silakan pilih file gambar dengan ukuran lebih kecil atau kompres terlebih dahulu.</span>`,
+                            html: `File yang Anda pilih berukuran <strong>${actualMB} MB</strong>.<br>Batas maksimal ukuran file adalah <strong>${maxMB} MB</strong>.<br><br><span class="text-secondary small">Silakan pilih file dengan ukuran lebih kecil atau kompres terlebih dahulu.</span>`,
                             confirmButtonColor: '#046B26',
                             confirmButtonText: 'Baik, Saya Mengerti'
                         });
@@ -286,13 +300,7 @@
                     const file = input.files && input.files[0];
                     if (!file) continue;
 
-                    let maxMB = input.dataset.maxSize ? parseFloat(input.dataset.maxSize) : 2;
-                    if (input.name && (input.name.includes('dokumen') || input.name.includes('document'))) {
-                        maxMB = 20;
-                    } else if (input.name && input.name === 'file') {
-                        maxMB = 5;
-                    }
-
+                    const maxMB = resolveMaxFileSizeMB(input);
                     if (file.size > maxMB * 1024 * 1024) {
                         e.preventDefault();
                         const actualMB = (file.size / (1024 * 1024)).toFixed(2);
