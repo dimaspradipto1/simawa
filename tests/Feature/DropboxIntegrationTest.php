@@ -119,7 +119,7 @@ class DropboxIntegrationTest extends TestCase
         Http::fake([
             'https://content.dropboxapi.com/2/files/upload' => Http::response([
                 'name'         => '2026_12_15_admin_sertifikat.pdf',
-                'path_display' => '/SIMAWA/sertifikat/2026_12_15_admin_sertifikat.pdf',
+                'path_display' => '/SIMAWA/Prestasi_Mandiri/2026/Sertifikat/2026_12_15_admin_sertifikat.pdf',
             ], 200),
             'https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings' => Http::response([
                 'url' => 'https://www.dropbox.com/scl/fi/abc123/sertifikat.pdf?dl=0',
@@ -134,11 +134,26 @@ class DropboxIntegrationTest extends TestCase
         ]);
 
         $file = UploadedFile::fake()->create('sertifikat.pdf', 50, 'application/pdf');
-        $result = $service->upload($file, 'sertifikat', 'admin', '2026_12_15_admin_sertifikat.pdf');
+        $result = $service->upload($file, 'sertifikat', 'admin', '2026_12_15_admin_sertifikat.pdf', 2026);
 
         $this->assertTrue($result['dropbox']);
-        $this->assertEquals('/SIMAWA/sertifikat/2026_12_15_admin_sertifikat.pdf', $result['path']);
+        $this->assertEquals('/SIMAWA/Prestasi_Mandiri/2026/Sertifikat/2026_12_15_admin_sertifikat.pdf', $result['path']);
         $this->assertEquals('https://www.dropbox.com/scl/fi/abc123/sertifikat.pdf?dl=0', $result['url']);
+    }
+
+    public function test_dropbox_menu_folder_hierarchy_resolves_opsi_a_correctly(): void
+    {
+        $service = app(DropboxService::class);
+
+        $this->assertEquals('Prestasi_Mandiri/2026/Sertifikat', $service->resolveMenuSubdir('sertifikat', 2026));
+        $this->assertEquals('Prestasi_Mandiri/2026/Dokumen_LPJ', $service->resolveMenuSubdir('dokumen_lpj', 2026));
+        $this->assertEquals('Prestasi_Mandiri/2026/KTM', $service->resolveMenuSubdir('ktm', 2026));
+        $this->assertEquals('Prestasi_Mandiri/2026/Surat_Reward', $service->resolveMenuSubdir('surat_reward', 2026));
+        $this->assertEquals('Prestasi_Mandiri/2026/Surat_Tugas', $service->resolveMenuSubdir('surat_tugas', 2026));
+        $this->assertEquals('Prestasi_Mandiri/2026/Upacara_Penyerahan_Penghargaan', $service->resolveMenuSubdir('foto_upp', 2026));
+        $this->assertEquals('SKP_Mahasiswa/2026/Bukti_Kegiatan', $service->resolveMenuSubdir('skp_bukti', 2026));
+        $this->assertEquals('Template_LPJ', $service->resolveMenuSubdir('template_lpj', 2026));
+        $this->assertEquals('Logo_Ormawa', $service->resolveMenuSubdir('logo_ormawa', 2026));
     }
 
     public function test_sweetalert_renders_unwrapped_title_text_and_icon(): void

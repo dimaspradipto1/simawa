@@ -361,15 +361,46 @@ class DropboxService
     }
 
     /**
+     * Map internal upload subdir keys to structured Dropbox menu folders (Opsi A).
+     * Example:
+     *   'sertifikat' -> 'Prestasi_Mandiri/2026/Sertifikat'
+     *   'foto_upp'   -> 'Prestasi_Mandiri/2026/Upacara_Penyerahan_Penghargaan'
+     *   'skp_bukti'  -> 'SKP_Mahasiswa/2026/Bukti_Kegiatan'
+     */
+    public function resolveMenuSubdir(string $subdir, int|string|null $year = null): string
+    {
+        $clean = trim($subdir, '/');
+        if ($clean === '' || str_contains($clean, '/')) {
+            return $clean;
+        }
+
+        $y = !empty($year) ? (string) $year : date('Y');
+
+        return match (strtolower($clean)) {
+            'sertifikat'   => "Prestasi_Mandiri/{$y}/Sertifikat",
+            'dokumen_lpj'  => "Prestasi_Mandiri/{$y}/Dokumen_LPJ",
+            'ktm'          => "Prestasi_Mandiri/{$y}/KTM",
+            'surat_reward' => "Prestasi_Mandiri/{$y}/Surat_Reward",
+            'surat_tugas'  => "Prestasi_Mandiri/{$y}/Surat_Tugas",
+            'foto_upp'     => "Prestasi_Mandiri/{$y}/Upacara_Penyerahan_Penghargaan",
+            'skp_bukti'    => "SKP_Mahasiswa/{$y}/Bukti_Kegiatan",
+            'template_lpj' => 'Template_LPJ',
+            'logo_ormawa', 'logo_prodi' => 'Logo_Ormawa',
+            default        => $clean,
+        };
+    }
+
+    /**
      * Upload a file (UploadedFile or local path) to Dropbox.
      *
      * @param UploadedFile|string $file
-     * @param string $subdir Subfolder inside Dropbox base folder (e.g. 'sertifikat', 'dokumen_lpj', 'skp_bukti')
+     * @param string $subdir Subfolder key or explicit path inside Dropbox base folder
      * @param string|null $userName Owner name for filename formatting
      * @param string|null $customFileName Optional pre-formatted filename
+     * @param int|string|null $year Optional year for annual menu subfolders (defaults to current year)
      * @return array{dropbox: bool, path: ?string, url: ?string, name: string}
      */
-    public function upload($file, string $subdir = 'uploads', ?string $userName = null, ?string $customFileName = null): array
+    public function upload($file, string $subdir = 'uploads', ?string $userName = null, ?string $customFileName = null, int|string|null $year = null): array
     {
         $originalName = ($file instanceof UploadedFile)
             ? $file->getClientOriginalName()
@@ -413,7 +444,7 @@ class DropboxService
                 ];
             }
 
-            $cleanSubdir = trim($subdir, '/');
+            $cleanSubdir = $this->resolveMenuSubdir($subdir, $year);
             $dropboxPath = $this->getBaseFolder() . ($cleanSubdir !== '' ? "/{$cleanSubdir}" : '') . "/{$safeFilename}";
 
             $content = File::get($filePath);

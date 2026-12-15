@@ -142,12 +142,13 @@ class DropboxController extends Controller
         foreach (PrestasiMandiri::all() as $record) {
             $updated = false;
             $ownerName = !empty($record->data_mahasiswa[0]['nama']) ? $record->data_mahasiswa[0]['nama'] : 'admin';
+            $recordYear = $record->tahun ?: ($record->created_at ? $record->created_at->format('Y') : date('Y'));
 
             foreach ($fileMap as $field => $cfg) {
                 $val = $record->{$field};
                 if (!empty($val) && !str_starts_with($val, 'http://') && !str_starts_with($val, 'https://')) {
                     $cleanPath = str_contains($val, '/storage/') ? (explode('/storage/', $val)[1] ?? $val) : $val;
-                    $res = $this->dropboxService->upload($cleanPath, $cfg['subdir'], $ownerName);
+                    $res = $this->dropboxService->upload($cleanPath, $cfg['subdir'], $ownerName, null, $recordYear);
 
                     if ($res['dropbox']) {
                         $syncedFilesCount++;
@@ -170,7 +171,8 @@ class DropboxController extends Controller
             $val = $skp->file_bukti;
             if (!empty($val) && !str_starts_with($val, 'http://') && !str_starts_with($val, 'https://')) {
                 $cleanPath = str_contains($val, '/storage/') ? (explode('/storage/', $val)[1] ?? $val) : $val;
-                $res = $this->dropboxService->upload($cleanPath, 'skp_bukti', $skp->nama_mahasiswa ?: 'mahasiswa');
+                $skpYear = $skp->tanggal_kegiatan ? $skp->tanggal_kegiatan->format('Y') : ($skp->created_at ? $skp->created_at->format('Y') : date('Y'));
+                $res = $this->dropboxService->upload($cleanPath, 'skp_bukti', $skp->nama_mahasiswa ?: 'mahasiswa', null, $skpYear);
 
                 if ($res['dropbox']) {
                     $syncedFilesCount++;
@@ -179,6 +181,28 @@ class DropboxController extends Controller
                         $skp->save();
                         $updatedRecordsCount++;
                     }
+                }
+            }
+        }
+
+        // 3. Sync Template LPJ local files
+        foreach (\App\Models\TemplateLpj::whereNotNull('file_path')->get() as $tpl) {
+            $val = $tpl->file_path;
+            if (!empty($val) && !str_starts_with($val, 'http://') && !str_starts_with($val, 'https://')) {
+                $res = $this->dropboxService->upload($val, 'template_lpj', 'admin');
+                if ($res['dropbox']) {
+                    $syncedFilesCount++;
+                }
+            }
+        }
+
+        // 4. Sync Logo Ormawa local files
+        foreach (\App\Models\LogoProdi::whereNotNull('logo')->get() as $logo) {
+            $val = $logo->logo;
+            if (!empty($val) && !str_starts_with($val, 'http://') && !str_starts_with($val, 'https://')) {
+                $res = $this->dropboxService->upload($val, 'logo_ormawa', 'admin');
+                if ($res['dropbox']) {
+                    $syncedFilesCount++;
                 }
             }
         }

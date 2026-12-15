@@ -166,10 +166,13 @@ class PrestasiMandiriController extends Controller
         }
 
         $submitterName = auth()->check() ? auth()->user()->name : ($user?->name ?? (!empty($mahasiswa[0]['nama']) ? $mahasiswa[0]['nama'] : 'user'));
+        $uploadYear = !empty($validated['tanggal_sertifikat'])
+            ? Carbon::parse($validated['tanggal_sertifikat'])->year
+            : (int) date('Y');
 
         if ($request->hasFile('file_dokumen_sertifikat')) {
             $file = $request->file('file_dokumen_sertifikat');
-            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_FILE_SERTIFIKAT', 'sertifikat', $submitterName);
+            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_FILE_SERTIFIKAT', 'sertifikat', $submitterName, $uploadYear);
             $validated['file_dokumen_sertifikat'] = $upload['url'];
             if (empty($validated['link_dokumen_sertifikat'])) {
                 $validated['link_dokumen_sertifikat'] = $upload['url'];
@@ -180,7 +183,7 @@ class PrestasiMandiriController extends Controller
 
         if ($request->hasFile('file_dokumen_lpj')) {
             $file = $request->file('file_dokumen_lpj');
-            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_FILE_LPJ', 'dokumen_lpj', $submitterName);
+            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_FILE_LPJ', 'dokumen_lpj', $submitterName, $uploadYear);
             $validated['file_dokumen_lpj'] = $upload['url'];
             if (empty($validated['link_dokumen_lpj'])) {
                 $validated['link_dokumen_lpj'] = $upload['url'];
@@ -191,7 +194,7 @@ class PrestasiMandiriController extends Controller
 
         if ($request->hasFile('file_pengajuan_reward')) {
             $file = $request->file('file_pengajuan_reward');
-            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_SURAT_PENGAJUAN_REWARD_PRESTASI', 'surat_reward', $submitterName);
+            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_SURAT_PENGAJUAN_REWARD_PRESTASI', 'surat_reward', $submitterName, $uploadYear);
             $validated['file_pengajuan_reward'] = $upload['url'];
             if (empty($validated['link_pengajuan_reward'])) {
                 $validated['link_pengajuan_reward'] = $upload['url'];
@@ -202,7 +205,7 @@ class PrestasiMandiriController extends Controller
 
         if ($request->hasFile('file_ktm')) {
             $file = $request->file('file_ktm');
-            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_KTM', 'ktm', $submitterName);
+            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_KTM', 'ktm', $submitterName, $uploadYear);
             $validated['file_ktm'] = $upload['url'];
             if (empty($validated['link_ktm'])) {
                 $validated['link_ktm'] = $upload['url'];
@@ -213,7 +216,7 @@ class PrestasiMandiriController extends Controller
 
         if ($request->hasFile('file_surat_tugas')) {
             $file = $request->file('file_surat_tugas');
-            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_SURAT_WRIII_ATAU_WDI', 'surat_tugas', $submitterName);
+            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_SURAT_WRIII_ATAU_WDI', 'surat_tugas', $submitterName, $uploadYear);
             $validated['file_surat_tugas'] = $upload['url'];
             if (empty($validated['link_surat_tugas'])) {
                 $validated['link_surat_tugas'] = $upload['url'];
@@ -224,7 +227,7 @@ class PrestasiMandiriController extends Controller
 
         if ($request->hasFile('file_foto_upp')) {
             $file = $request->file('file_foto_upp');
-            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_FOTO_UPP', 'foto_upp', $submitterName);
+            $upload = $this->driveService->upload($file, 'GOOGLE_DRIVE_UPLOAD_FOTO_UPP', 'foto_upp', $submitterName, $uploadYear);
             $validated['file_foto_upp'] = $upload['url'];
             if (empty($validated['link_foto_upp'])) {
                 $validated['link_foto_upp'] = $upload['url'];

@@ -276,7 +276,7 @@ class GoogleDriveService
      * @param string|null $userName Owner name to prefix the file name
      * @return array{url: string, drive: bool, file_id: ?string, name: string}
      */
-    public function upload($file, string $folderConfigKeyOrId, string $localFallbackSubdir = 'uploads', ?string $userName = null): array
+    public function upload($file, string $folderConfigKeyOrId, string $localFallbackSubdir = 'uploads', ?string $userName = null, int|string|null $year = null): array
     {
         // 1. Resolve folder ID from .env or param
         $rawFolder = env($folderConfigKeyOrId, $folderConfigKeyOrId);
@@ -335,7 +335,7 @@ class GoogleDriveService
 
                 $viewUrl = $driveFile->getWebViewLink() ?: "https://drive.google.com/file/d/{$fileId}/view";
 
-                $dropboxSync = $this->syncToDropboxQuietly($filePath, $localFallbackSubdir, $userName, $safeFilename);
+                $dropboxSync = $this->syncToDropboxQuietly($filePath, $localFallbackSubdir, $userName, $safeFilename, $year);
 
                 return [
                     'url'          => $viewUrl,
@@ -365,7 +365,7 @@ class GoogleDriveService
             }
         }
 
-        $dropboxSync = $this->syncToDropboxQuietly($localPath, $localFallbackSubdir, $userName, $safeFilename);
+        $dropboxSync = $this->syncToDropboxQuietly($localPath, $localFallbackSubdir, $userName, $safeFilename, $year);
 
         return [
             'url'          => $localPath,
@@ -384,12 +384,12 @@ class GoogleDriveService
      *
      * @return array{dropbox: bool, path: ?string, url: ?string, name: string}
      */
-    protected function syncToDropboxQuietly(string $filePath, string $subdir, ?string $userName, string $safeFilename): array
+    protected function syncToDropboxQuietly(string $filePath, string $subdir, ?string $userName, string $safeFilename, int|string|null $year = null): array
     {
         try {
             $dropbox = app(DropboxService::class);
             if ($dropbox->isConnected()) {
-                return $dropbox->upload($filePath, $subdir, $userName, $safeFilename);
+                return $dropbox->upload($filePath, $subdir, $userName, $safeFilename, $year);
             }
         } catch (Throwable $e) {
             Log::warning('Dropbox auto-sync skipped: ' . $e->getMessage());

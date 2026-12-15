@@ -148,11 +148,13 @@ class SkpMahasiswaController extends Controller
         // Upload Berkas Bukti (Google Drive atau Lokal Storage)
         if ($request->hasFile('file_bukti')) {
             $file = $request->file('file_bukti');
+            $skpYear = !empty($validated['tanggal_kegiatan']) ? date('Y', strtotime($validated['tanggal_kegiatan'])) : date('Y');
             $upload = $this->driveService->upload(
                 $file,
                 'GOOGLE_DRIVE_UPLOAD_FILE_SERTIFIKAT',
                 'skp_bukti',
-                $validated['nama_mahasiswa']
+                $validated['nama_mahasiswa'],
+                $skpYear
             );
             $validated['file_bukti'] = $upload['url'];
             if (empty($validated['link_bukti']) && !empty($upload['url']) && str_starts_with($upload['url'], 'http')) {
