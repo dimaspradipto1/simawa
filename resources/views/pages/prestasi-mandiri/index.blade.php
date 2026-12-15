@@ -109,7 +109,7 @@
                                 <div class="pm-search-wrap">
                                     <i class="bi bi-search pm-search-icon"></i>
                                     <input type="text" id="filter-search" class="form-control bg-white"
-                                        placeholder="Cari lomba, cabang, peringkat, atau tahun...">
+                                        placeholder="Cari nama mahasiswa, NIM, lomba, atau tahun...">
                                     <button type="button" id="btn-clear-search" class="pm-search-clear" title="Hapus pencarian" aria-label="Hapus pencarian">
                                         <i class="bi bi-x-circle-fill"></i>
                                     </button>

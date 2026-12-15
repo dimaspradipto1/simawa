@@ -29,8 +29,29 @@ class PrestasiMandiriDataTable extends DataTable
             ->addColumn('checkbox', function ($item) {
                 return '<input type="checkbox" class="form-check-input row-checkbox" value="' . e($item->id) . '" aria-label="Pilih data #' . e($item->id) . '">';
             })
-            ->addColumn('id_formatted', function ($item) {
-                return '<span class="fw-bold text-dark">#' . str_pad($item->id, 6, '0', STR_PAD_LEFT) . '</span>';
+            ->addColumn('mahasiswa_info', function ($item) {
+                $list = is_array($item->data_mahasiswa) ? array_values($item->data_mahasiswa) : [];
+                if (empty($list)) {
+                    return '<span class="text-muted small">-</span>';
+                }
+
+                $first = $list[0];
+                $nama = trim((string) ($first['nama'] ?? '-'));
+                $nim = trim((string) ($first['nim'] ?? '-'));
+                $extraCount = count($list) - 1;
+
+                $extraBadge = '';
+                if ($extraCount > 0) {
+                    $allNames = collect($list)
+                        ->map(fn ($m) => trim(($m['nama'] ?? '-') . (!empty($m['nim']) ? ' (' . $m['nim'] . ')' : '')))
+                        ->implode(', ');
+                    $extraBadge = ' <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" style="font-size: 0.7rem;" title="' . e($allNames) . '">+' . $extraCount . ' lainnya</span>';
+                }
+
+                return '<div>
+                    <div class="fw-semibold text-dark">' . e($nama ?: '-') . $extraBadge . '</div>
+                    <small class="text-muted font-monospace">' . e($nim ?: '-') . '</small>
+                </div>';
             })
             ->addColumn('lomba_kompetisi', function ($item) {
                 return '<div>
@@ -95,7 +116,7 @@ class PrestasiMandiriDataTable extends DataTable
                 $html .= '</div>';
                 return $html;
             })
-            ->rawColumns(['checkbox', 'id_formatted', 'lomba_kompetisi', 'nama_cabang', 'peringkat', 'pt', 'status', 'action'])
+            ->rawColumns(['checkbox', 'mahasiswa_info', 'lomba_kompetisi', 'nama_cabang', 'peringkat', 'pt', 'status', 'action'])
             ->setRowId('id');
     }
 
@@ -133,8 +154,8 @@ class PrestasiMandiriDataTable extends DataTable
                     ->setTableId('prestasimandiri-table')
                     ->columns($this->getColumns())
                     ->minifiedAjax('', 'data.level = $("#filter-level").val();')
-                    ->orderBy($this->isReadOnlyUser() ? 1 : 2)
                     ->parameters([
+                        'order' => [],
                         'scrollX' => true,
                         'language' => [
                             'search' => 'Cari:',
@@ -172,7 +193,7 @@ class PrestasiMandiriDataTable extends DataTable
 
         return array_merge($columns, [
             Column::make('DT_RowIndex')->title('No')->orderable(false)->searchable(false)->width(40),
-            Column::make('id_formatted')->title('ID')->name('id'),
+            Column::make('mahasiswa_info')->title('Mahasiswa')->name('data_mahasiswa')->orderable(false),
             Column::make('lomba_kompetisi')->title('Lomba/Kompetisi')->name('nama_kompetisi'),
             Column::make('nama_cabang')->title('Cabang')->name('nama_cabang'),
             Column::make('peringkat')->title('Peringkat')->name('peringkat'),
