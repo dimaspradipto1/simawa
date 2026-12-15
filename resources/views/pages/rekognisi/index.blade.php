@@ -14,35 +14,6 @@
 
 <section class="section">
     <div class="row">
-        <!-- SIMKATMAWA Soft Blue Info Banner -->
-        <div class="col-12 mb-3">
-            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);">
-                <div class="card-body p-4">
-                    <div class="row align-items-center">
-                        <div class="col-md-7">
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 mb-2">Rekognisi</span>
-                            <h5 class="fw-bold text-dark mb-1">Form terpadu untuk rekognisi dan peserta</h5>
-                            <p class="text-secondary small mb-0">Gunakan tombol tambah atau edit untuk mengisi data rekognisi, mahasiswa, dan dosen dalam satu form.</p>
-                        </div>
-                        <div class="col-md-5 mt-3 mt-md-0">
-                            <div class="d-flex gap-2 justify-content-md-end">
-                                <input type="text" id="filter-search" class="form-control form-control-sm bg-white" placeholder="Cari nama, level, tahun, atau PT" style="max-width: 220px;">
-                                <select id="filter-tahun" class="form-select form-select-sm bg-white" style="max-width: 140px;">
-                                    <option value="">Semua Tahun</option>
-                                    @for($y = date('Y'); $y >= 2020; $y--)
-                                        <option value="{{ $y }}">{{ $y }}</option>
-                                    @endfor
-                                </select>
-                                <button type="button" id="btn-apply-filter" class="btn btn-sm btn-light border shadow-sm">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <div class="col-12">
             @if(session('success'))
                 <div class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">

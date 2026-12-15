@@ -117,6 +117,10 @@ class PrestasiMandiriDataTable extends DataTable
                   ->orWhere('data_mahasiswa', 'LIKE', '%' . ucwords(strtolower($name)) . '%');
             });
         }
+        if ($level = request('level')) {
+            $query->where('level', $level);
+        }
+
         return $query->latest();
     }
 
@@ -128,7 +132,7 @@ class PrestasiMandiriDataTable extends DataTable
         return $this->builder()
                     ->setTableId('prestasimandiri-table')
                     ->columns($this->getColumns())
-                    ->minifiedAjax()
+                    ->minifiedAjax('', 'data.level = $("#filter-level").val();')
                     ->orderBy($this->isReadOnlyUser() ? 1 : 2)
                     ->parameters([
                         'scrollX' => true,
