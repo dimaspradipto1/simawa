@@ -12,15 +12,25 @@
     @endif
 
     @if (Session::has('alert.delete') || Session::has('alert.config'))
+        @php
+            $alertDeleteRaw = Session::has('alert.delete') ? json_decode(Session::pull('alert.delete'), true) : null;
+            $alertDeleteCfg = is_array($alertDeleteRaw) ? ($alertDeleteRaw['config'] ?? $alertDeleteRaw) : null;
+
+            $alertConfigRaw = Session::has('alert.config') ? json_decode(Session::pull('alert.config'), true) : null;
+            $alertConfigCfg = is_array($alertConfigRaw) ? ($alertConfigRaw['config'] ?? $alertConfigRaw) : null;
+            if (is_array($alertConfigCfg) && isset($alertConfigCfg['customClass']) && empty($alertConfigCfg['customClass'])) {
+                unset($alertConfigCfg['customClass']);
+            }
+        @endphp
         <script>
+            @if ($alertDeleteCfg)
             document.addEventListener('click', function(event) {
-                // Check if the clicked element or its parent has the attribute
                 var target = event.target;
                 var confirmDeleteElement = target.closest('[data-confirm-delete]');
 
                 if (confirmDeleteElement) {
                     event.preventDefault();
-                    Swal.fire({!! Session::pull('alert.delete') !!}).then(function(result) {
+                    Swal.fire({!! json_encode($alertDeleteCfg) !!}).then(function(result) {
                         if (result.isConfirmed) {
                             var form = document.createElement('form');
                             form.action = confirmDeleteElement.href;
@@ -35,9 +45,14 @@
                     });
                 }
             });
+            @endif
 
-            @if (Session::has('alert.config'))
-                Swal.fire({!! Session::pull('alert.config') !!});
+            @if ($alertConfigCfg)
+                document.addEventListener('DOMContentLoaded', function() {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({!! json_encode($alertConfigCfg) !!});
+                    }
+                });
             @endif
         </script>
     @endif
