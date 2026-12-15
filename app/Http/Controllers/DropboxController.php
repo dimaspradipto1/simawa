@@ -221,6 +221,36 @@ class DropboxController extends Controller
             }
         }
 
+        // 6. Sync Beasiswa BAZNAS multi-file local records
+        foreach (\App\Models\BeasiswaBaznas::all() as $baznas) {
+            $updated = false;
+            $tahun = $baznas->tahun ?: date('Y');
+            foreach (\App\Models\BeasiswaBaznas::FILE_FIELDS as $field => $meta) {
+                $items = is_array($baznas->{$field}) ? $baznas->{$field} : [];
+                $changed = false;
+                foreach ($items as $idx => $f) {
+                    if (!empty($f['path']) && empty($f['dropbox_path'])) {
+                        $subdir = "Beasiswa_BAZNAS/{$tahun}/{$meta['dropbox_folder']}";
+                        $res = $this->dropboxService->upload($f['path'], $subdir, $baznas->nama ?: 'mahasiswa', $f['name'] ?? null, $tahun);
+                        if ($res['dropbox']) {
+                            $items[$idx]['dropbox_path'] = $res['path'];
+                            $items[$idx]['dropbox_url'] = $res['url'];
+                            $changed = true;
+                            $syncedFilesCount++;
+                        }
+                    }
+                }
+                if ($changed) {
+                    $baznas->{$field} = $items;
+                    $updated = true;
+                }
+            }
+            if ($updated) {
+                $baznas->save();
+                $updatedRecordsCount++;
+            }
+        }
+
         if ($syncedFilesCount > 0) {
             Alert::success(
                 'Sinkronisasi Dropbox Berhasil',

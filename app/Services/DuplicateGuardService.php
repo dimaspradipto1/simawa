@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Beasiswa;
+use App\Models\BeasiswaBaznas;
 use App\Models\Dosen;
 use App\Models\Institusi;
 use App\Models\Kejuaraan;
@@ -328,6 +329,27 @@ class DuplicateGuardService
         return null;
     }
 
+    public function findDuplicateBeasiswaBaznas(
+        string $npm,
+        int|string $tahun,
+        ?int $ignoreId = null
+    ): ?BeasiswaBaznas {
+        $normNpm = self::normalize($npm);
+
+        $candidates = BeasiswaBaznas::query()
+            ->where('tahun', $tahun)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->get();
+
+        foreach ($candidates as $item) {
+            if (self::normalize($item->npm) === $normNpm) {
+                return $item;
+            }
+        }
+
+        return null;
+    }
+
     public function findDuplicateBeasiswa(
         string $jenisBeasiswa,
         string $nim,
@@ -393,6 +415,7 @@ class DuplicateGuardService
             'logo_prodi'       => 0,
             'template_lpj'     => 0,
             'beasiswa'         => 0,
+            'beasiswa_baznas'  => 0,
         ];
 
         // 1. Prestasi Mandiri
@@ -571,6 +594,18 @@ class DuplicateGuardService
             if (isset($seen[$sig])) {
                 if (!$dryRun) $item->delete();
                 $removed['beasiswa']++;
+            } else {
+                $seen[$sig] = $item->id;
+            }
+        }
+
+        // 12. Beasiswa BAZNAS
+        $seen = [];
+        foreach (BeasiswaBaznas::orderBy('id')->get() as $item) {
+            $sig = self::normalize($item->npm) . '|' . (string) ($item->tahun ?? '');
+            if (isset($seen[$sig])) {
+                if (!$dryRun) $item->delete();
+                $removed['beasiswa_baznas']++;
             } else {
                 $seen[$sig] = $item->id;
             }

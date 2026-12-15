@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BeasiswaBaznasController;
 use App\Http\Controllers\BeasiswaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DosenController;
@@ -62,7 +63,12 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::delete('dosen/bulk-delete', [DosenController::class, 'bulkDestroy'])->name('dosen.bulk-destroy');
     Route::resource('dosen', DosenController::class);
 
-    // Beasiswa Routes (BAZNAS, Kepri, UKT/SPP Bantuan Kementrian)
+    // Beasiswa BAZNAS Dedicated Resource Routes
+    Route::delete('beasiswa-baznas/bulk-delete', [BeasiswaBaznasController::class, 'bulkDestroy'])->name('beasiswa-baznas.bulk-destroy');
+    Route::get('beasiswa-baznas/{beasiswa_baznas}/download/{field}/{index}', [BeasiswaBaznasController::class, 'downloadFile'])->name('beasiswa-baznas.download');
+    Route::resource('beasiswa-baznas', BeasiswaBaznasController::class)->parameters(['beasiswa-baznas' => 'beasiswaBaznas']);
+
+    // Beasiswa Routes (Kepri, UKT/SPP Bantuan Kementrian)
     Route::prefix('beasiswa/{jenis}')
         ->whereIn('jenis', ['baznas', 'kepri', 'ukt-kementrian'])
         ->name('beasiswa.')

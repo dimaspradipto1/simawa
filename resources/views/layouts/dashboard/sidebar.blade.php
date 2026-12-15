@@ -41,7 +41,7 @@
     @if(!auth()->user()->isWadek1())
     @php
       $currentBeasiswaJenis = request()->route('jenis');
-      $isBeasiswaRoute = request()->routeIs('beasiswa.*');
+      $isBeasiswaRoute = request()->routeIs('beasiswa.*', 'beasiswa-baznas.*');
     @endphp
     <li class="nav-item">
       <a class="nav-link {{ $isBeasiswaRoute ? '' : 'collapsed' }}" data-bs-target="#beasiswa-nav" data-bs-toggle="collapse" href="#">
@@ -49,7 +49,7 @@
       </a>
       <ul id="beasiswa-nav" class="nav-content collapse {{ $isBeasiswaRoute ? 'show' : '' }}" data-bs-parent="#sidebar-nav">
         <li>
-          <a href="{{ route('beasiswa.index', ['jenis' => 'baznas']) }}" class="{{ $isBeasiswaRoute && $currentBeasiswaJenis === 'baznas' ? 'active' : '' }}">
+          <a href="{{ route('beasiswa-baznas.index') }}" class="{{ request()->routeIs('beasiswa-baznas.*') ? 'active' : '' }}">
             <i class="bi bi-circle"></i><span>Beasiswa BAZNAS</span>
           </a>
         </li>

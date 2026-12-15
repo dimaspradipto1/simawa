@@ -312,16 +312,24 @@
                 return 2;
             }
 
-            // 1. Validasi saat user memilih file
+            // 1. Validasi saat user memilih file (mendukung single & multi-file)
             document.addEventListener('change', function (e) {
                 if (!e.target || e.target.type !== 'file') return;
                 const input = e.target;
-                const file = input.files && input.files[0];
-                if (!file) return;
+                if (!input.files || input.files.length === 0) return;
 
                 const maxMB = resolveMaxFileSizeMB(input);
                 const maxBytes = maxMB * 1024 * 1024;
-                if (file.size > maxBytes) {
+                let oversizedFile = null;
+                for (let f of input.files) {
+                    if (f.size > maxBytes) {
+                        oversizedFile = f;
+                        break;
+                    }
+                }
+
+                if (oversizedFile) {
+                    const file = oversizedFile;
                     e.preventDefault();
                     e.stopPropagation();
                     e.stopImmediatePropagation();
@@ -359,11 +367,19 @@
                 if (!form || !form.querySelectorAll) return;
                 const fileInputs = form.querySelectorAll('input[type="file"]');
                 for (let input of fileInputs) {
-                    const file = input.files && input.files[0];
-                    if (!file) continue;
+                    if (!input.files || input.files.length === 0) continue;
 
                     const maxMB = resolveMaxFileSizeMB(input);
-                    if (file.size > maxMB * 1024 * 1024) {
+                    let oversizedFile = null;
+                    for (let f of input.files) {
+                        if (f.size > maxMB * 1024 * 1024) {
+                            oversizedFile = f;
+                            break;
+                        }
+                    }
+
+                    if (oversizedFile) {
+                        const file = oversizedFile;
                         e.preventDefault();
                         const actualMB = (file.size / (1024 * 1024)).toFixed(2);
                         input.value = '';
