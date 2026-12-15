@@ -88,8 +88,7 @@ class BeasiswaBaznasTest extends TestCase
             'video_kondisi_rumah' => [
                 UploadedFile::fake()->create('video_rumah.mp4', 300, 'video/mp4'),
             ],
-            'saran_tanggapan' => 'Semoga bermanfaat untuk kuliah.',
-            'pernyataan_siap' => 'Ya Siap Mengikuti',
+            'saran_tanggapan' => '<p><strong>Semoga bermanfaat</strong> untuk kuliah.</p>',
         ];
 
         $this->actingAs($admin)
@@ -98,6 +97,7 @@ class BeasiswaBaznasTest extends TestCase
 
         $record = BeasiswaBaznas::first();
         $this->assertNotNull($record);
+        $this->assertEquals('Semoga bermanfaat untuk kuliah.', $record->saran_tanggapan);
         $this->assertCount(2, $record->dokumen_pendukung_utama);
         $this->assertCount(1, $record->dokumen_transkrip_foto);
         $this->assertCount(1, $record->dokumen_foto_rumah);

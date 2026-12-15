@@ -45,7 +45,7 @@ class BeasiswaBaznasRequest extends FormRequest
             'video_kondisi_rumah.*' => ['file', 'mimes:mp4,mov,avi,mkv,webm,3gp', 'max:10240'],
 
             'saran_tanggapan' => ['nullable', 'string', 'max:2000'],
-            'pernyataan_siap' => ['required', 'in:Ya Siap Mengikuti,Tidak Siap Mengikuti'],
+            'pernyataan_siap' => ['nullable', 'in:Ya Siap Mengikuti,Tidak Siap Mengikuti'],
             'status'          => ['nullable', 'in:Submitted,Terverifikasi,Ditolak,Penerima Aktif'],
         ];
     }

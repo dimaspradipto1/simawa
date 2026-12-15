@@ -501,6 +501,62 @@
                     e.target.classList.remove('is-invalid');
                 }
             }, true);
+
+            // 4. Global TinyMCE untuk seluruh <textarea> di semua menu (otomatis hilangkan tag HTML saat submit)
+            function initTinyMceOnContainer(container) {
+                if (typeof tinymce === 'undefined') return;
+                const textareas = (container || document).querySelectorAll('#main textarea:not([data-no-tinymce]):not(.no-tinymce):not([readonly]):not([disabled])');
+                textareas.forEach(function (ta) {
+                    if (ta.dataset.tinymceInitialized === '1') return;
+                    // Tunda inisialisasi jika berada di dalam modal yang masih tertutup
+                    const parentModal = ta.closest('.modal');
+                    if (parentModal && !parentModal.classList.contains('show')) return;
+
+                    if (!ta.id) {
+                        ta.id = 'tiny_ta_' + Math.random().toString(36).slice(2, 10);
+                    }
+                    ta.dataset.tinymceInitialized = '1';
+
+                    tinymce.init({
+                        target: ta,
+                        menubar: false,
+                        statusbar: false,
+                        branding: false,
+                        height: 180,
+                        plugins: 'lists wordcount',
+                        toolbar: 'bold italic underline | bullist numlist | undo redo | removeformat',
+                        content_style: 'body { font-family: "Open Sans", sans-serif; font-size: 14px; color: #1e293b; margin: 10px 12px; }',
+                        setup: function (editor) {
+                            editor.on('change keyup blur', function () {
+                                const plainText = editor.getContent({ format: 'text' }).replace(/\u00A0/g, ' ').trim();
+                                ta.value = plainText;
+                            });
+                        }
+                    });
+                });
+            }
+
+            initTinyMceOnContainer(document);
+
+            // Inisialisasi TinyMCE saat modal dibuka (misal modal verifikasi SKP)
+            document.addEventListener('shown.bs.modal', function (e) {
+                if (e.target) {
+                    initTinyMceOnContainer(e.target);
+                }
+            });
+
+            // Pastikan seluruh textarea TinyMCE dikonversi ke teks bersih (tanpa tag HTML) sebelum form dikirim
+            document.addEventListener('submit', function (e) {
+                if (typeof tinymce === 'undefined') return;
+                const form = e.target;
+                if (!form || !form.querySelectorAll) return;
+                form.querySelectorAll('textarea').forEach(function (ta) {
+                    const editor = ta.id ? tinymce.get(ta.id) : null;
+                    if (editor) {
+                        ta.value = editor.getContent({ format: 'text' }).replace(/\u00A0/g, ' ').trim();
+                    }
+                });
+            }, true);
         });
 
         // Reusable Multi-Select & Bulk Delete Helper for all DataTables

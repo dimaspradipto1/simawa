@@ -158,7 +158,7 @@ class BeasiswaBaznasController extends Controller
             'pekerjaan_orang_tua' => $validated['pekerjaan_orang_tua'],
             'tahun'               => $tahun,
             'saran_tanggapan'     => $validated['saran_tanggapan'] ?? null,
-            'pernyataan_siap'     => $validated['pernyataan_siap'],
+            'pernyataan_siap'     => $validated['pernyataan_siap'] ?? 'Ya Siap Mengikuti',
             'status'              => (auth()->check() && in_array(auth()->user()->role, ['superadmin', 'adminbkak', 'staff']))
                 ? (!empty($validated['status']) ? $validated['status'] : 'Terverifikasi')
                 : 'Submitted',
@@ -209,7 +209,7 @@ class BeasiswaBaznasController extends Controller
             'pekerjaan_orang_tua' => $validated['pekerjaan_orang_tua'],
             'tahun'               => $tahun,
             'saran_tanggapan'     => $validated['saran_tanggapan'] ?? null,
-            'pernyataan_siap'     => $validated['pernyataan_siap'],
+            'pernyataan_siap'     => $validated['pernyataan_siap'] ?? 'Ya Siap Mengikuti',
         ];
 
         if (auth()->check() && in_array(auth()->user()->role, ['superadmin', 'adminbkak', 'staff']) && !empty($validated['status'])) {

@@ -99,7 +99,7 @@ class BeasiswaBaznasDataTable extends DataTable
                 $html .= '</div>';
                 return $html;
             })
-            ->rawColumns(['checkbox', 'mahasiswa_info', 'jurusan', 'pekerjaan_orang_tua', 'berkas_summary', 'pernyataan_siap', 'tahun', 'status', 'action'])
+            ->rawColumns(['checkbox', 'mahasiswa_info', 'jurusan', 'pekerjaan_orang_tua', 'berkas_summary', 'tahun', 'status', 'action'])
             ->setRowId('id');
     }
 
@@ -170,7 +170,6 @@ class BeasiswaBaznasDataTable extends DataTable
             Column::make('jurusan')->title('Jurusan')->name('jurusan'),
             Column::make('pekerjaan_orang_tua')->title('Pekerjaan Orang Tua')->name('pekerjaan_orang_tua'),
             Column::computed('berkas_summary')->title('Kelengkapan Berkas')->orderable(false)->searchable(false),
-            Column::make('pernyataan_siap')->title('Pernyataan')->name('pernyataan_siap')->addClass('text-center'),
             Column::make('tahun')->title('Tahun')->name('tahun')->addClass('text-center'),
             Column::make('status')->title('Status')->name('status')->addClass('text-center'),
             Column::computed('action')

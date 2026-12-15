@@ -33,13 +33,6 @@
                 <dt class="col-sm-3 text-muted">Tahun Pendaftaran</dt>
                 <dd class="col-sm-9">{{ $beasiswaBaznas->tahun }}</dd>
 
-                <dt class="col-sm-3 text-muted">Pernyataan Kesiapan</dt>
-                <dd class="col-sm-9">
-                    <span class="badge {{ $beasiswaBaznas->pernyataan_siap === 'Ya Siap Mengikuti' ? 'bg-success' : 'bg-danger' }}">
-                        {{ $beasiswaBaznas->pernyataan_siap }}
-                    </span>
-                </dd>
-
                 <dt class="col-sm-3 text-muted">Saran / Tanggapan</dt>
                 <dd class="col-sm-9">{{ $beasiswaBaznas->saran_tanggapan ?: '-' }}</dd>
             </dl>
