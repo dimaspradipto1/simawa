@@ -46,6 +46,27 @@
             </a>
           @endif
         @endif
+
+        @if(!empty($isDropboxActive) && $isDropboxActive)
+          <span class="badge bg-info-subtle text-info border border-info-subtle px-3 py-1">
+            <i class="bi bi-dropbox me-1"></i> Sinkronisasi Dropbox Aktif
+          </span>
+          @if(auth()->check() && in_array(auth()->user()->role, ['superadmin', 'adminbkak']))
+            <a href="{{ route('dropbox.connect', ['redirect_back' => url()->current()]) }}" class="btn btn-sm btn-outline-info py-0 px-2 fw-medium" style="font-size: 0.75rem;">
+              <i class="bi bi-arrow-repeat me-1"></i> Otorisasi Ulang Dropbox
+            </a>
+            <form action="{{ route('dropbox.sync-local') }}" method="POST" class="d-inline">
+              @csrf
+              <button type="submit" class="btn btn-sm btn-info text-white py-0 px-2 fw-medium" style="font-size: 0.75rem;" title="Sinkronkan berkas lokal ke Dropbox">
+                <i class="bi bi-cloud-arrow-up me-1"></i> Sinkronkan ke Dropbox
+              </button>
+            </form>
+          @endif
+        @elseif(auth()->check() && in_array(auth()->user()->role, ['superadmin', 'adminbkak']))
+          <a href="{{ route('dropbox.connect', ['redirect_back' => url()->current()]) }}" class="btn btn-sm btn-outline-primary py-0 px-2 fw-medium" style="font-size: 0.75rem;">
+            <i class="bi bi-dropbox me-1"></i> Hubungkan Dropbox
+          </a>
+        @endif
       </div>
       <h5 class="fw-bold text-dark mb-1">Form prestasi mandiri terpadu</h5>
       <p class="text-secondary small mb-3">Data mahasiswa dan dosen kini diisi langsung di form ini, sehingga tidak perlu berpindah halaman setelah data prestasi tersimpan.</p>

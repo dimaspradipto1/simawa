@@ -6,6 +6,7 @@ use App\DataTables\PrestasiMandiriDataTable;
 use App\Http\Requests\PrestasiMandiriRequest;
 use App\Models\PrestasiMandiri;
 use App\Models\TemplateLpj;
+use App\Services\DropboxService;
 use App\Services\GoogleDriveService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -122,7 +123,8 @@ class PrestasiMandiriController extends Controller
         $activeTemplatesLpj = TemplateLpj::getActiveTemplates('Prestasi Mandiri');
         $isDriveReady = $this->driveService->isConfigured();
         $isDriveActive = $isDriveReady && $this->driveService->isTokenValid();
-        return view('pages.prestasi-mandiri.create', compact('options', 'prestasiMandiri', 'activeTemplateLpj', 'activeTemplatesLpj', 'isDriveReady', 'isDriveActive'));
+        $isDropboxActive = app(DropboxService::class)->isTokenValid();
+        return view('pages.prestasi-mandiri.create', compact('options', 'prestasiMandiri', 'activeTemplateLpj', 'activeTemplatesLpj', 'isDriveReady', 'isDriveActive', 'isDropboxActive'));
     }
 
     /**
@@ -306,7 +308,8 @@ class PrestasiMandiriController extends Controller
         $activeTemplatesLpj = TemplateLpj::getActiveTemplates('Prestasi Mandiri');
         $isDriveReady = $this->driveService->isConfigured();
         $isDriveActive = $isDriveReady && $this->driveService->isTokenValid();
-        return view('pages.prestasi-mandiri.edit', compact('options', 'prestasiMandiri', 'activeTemplateLpj', 'activeTemplatesLpj', 'isDriveReady', 'isDriveActive'));
+        $isDropboxActive = app(DropboxService::class)->isTokenValid();
+        return view('pages.prestasi-mandiri.edit', compact('options', 'prestasiMandiri', 'activeTemplateLpj', 'activeTemplatesLpj', 'isDriveReady', 'isDriveActive', 'isDropboxActive'));
     }
 
     /**

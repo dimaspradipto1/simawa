@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Services\DatabaseBackupService;
+use App\Services\DropboxService;
+use App\Services\GoogleDriveService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -16,13 +18,23 @@ class DatabaseBackupController extends Controller
         protected DatabaseBackupService $backupService
     ) {}
 
-    public function index()
+    public function index(GoogleDriveService $driveService, DropboxService $dropboxService)
     {
         $this->authorizeAdmin();
 
+        $isDriveActive = $driveService->isConfigured() && $driveService->isTokenValid();
+        $isDropboxConfigured = $dropboxService->isConfigured();
+        $isDropboxActive = $dropboxService->isConnected() && $dropboxService->isTokenValid();
+        $dropboxAccount = $isDropboxActive ? $dropboxService->getAccountInfo() : null;
+
         return view('pages.database-backup.index', [
-            'databaseDriver' => config('database.default'),
-            'databaseName' => config('database.connections.' . config('database.default') . '.database'),
+            'databaseDriver'      => config('database.default'),
+            'databaseName'        => config('database.connections.' . config('database.default') . '.database'),
+            'isDriveActive'       => $isDriveActive,
+            'isDropboxConfigured' => $isDropboxConfigured,
+            'isDropboxActive'     => $isDropboxActive,
+            'dropboxAccount'      => $dropboxAccount,
+            'dropboxBaseFolder'   => $dropboxService->getBaseFolder(),
         ]);
     }
 

@@ -15,12 +15,16 @@ use App\Http\Controllers\TemplateLpjController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\KtaSettingController;
 use App\Http\Controllers\DatabaseBackupController;
+use App\Http\Controllers\DropboxController;
 use App\Http\Controllers\GoogleDriveAuthController;
 use App\Http\Controllers\SkpMahasiswaController;
 use Illuminate\Support\Facades\Route;
 
 // Google Drive OAuth Callback
 Route::get('/google-drive/callback', [GoogleDriveAuthController::class, 'callback'])->name('google-drive.callback');
+
+// Dropbox OAuth Callback
+Route::get('/dropbox/callback', [DropboxController::class, 'callback'])->name('dropbox.callback');
 
 Route::controller(AuthController::class)->group(function () {
     Route::get('/', 'login')->name('login')->middleware('guest');
@@ -106,4 +110,10 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::get('/google-drive/auth', [GoogleDriveAuthController::class, 'connect'])->name('google-drive.auth');
     Route::post('/google-drive/sync-local', [GoogleDriveAuthController::class, 'syncLocal'])->name('google-drive.sync-local');
     Route::get('/google-drive/status', [GoogleDriveAuthController::class, 'status'])->name('google-drive.status');
+
+    // Dropbox Integration Routes
+    Route::get('/dropbox/connect', [DropboxController::class, 'connect'])->name('dropbox.connect');
+    Route::get('/dropbox/status', [DropboxController::class, 'status'])->name('dropbox.status');
+    Route::post('/dropbox/sync-local', [DropboxController::class, 'syncLocal'])->name('dropbox.sync-local');
+    Route::post('/dropbox/disconnect', [DropboxController::class, 'disconnect'])->name('dropbox.disconnect');
 });

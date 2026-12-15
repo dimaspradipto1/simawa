@@ -101,6 +101,102 @@
                 </div>
             </div>
         </div>
+
+        <!-- Card Sinkronisasi Cloud Storage: Dropbox -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0 backup-icon">
+                            <i class="bi bi-dropbox fs-4" aria-hidden="true"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                <h5 class="fw-bold mb-1">Sinkronisasi Cloud Dropbox</h5>
+                                @if(!empty($isDropboxActive))
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Terhubung</span>
+                                @else
+                                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Belum Terhubung</span>
+                                @endif
+                            </div>
+                            <p class="text-muted mb-0 small">Sinkronkan berkas prestasi dan SKP secara otomatis ke akun Dropbox sebagai penyimpanan cloud tambahan.</p>
+                        </div>
+                    </div>
+
+                    <dl class="row mb-3 small">
+                        <dt class="col-sm-4 text-muted">Folder Tujuan</dt>
+                        <dd class="col-sm-8"><code>{{ $dropboxBaseFolder ?? '/SIMAWA' }}</code></dd>
+                        @if(!empty($dropboxAccount))
+                            <dt class="col-sm-4 text-muted">Akun Terhubung</dt>
+                            <dd class="col-sm-8 fw-semibold text-dark">{{ $dropboxAccount['name'] ?? '-' }} ({{ $dropboxAccount['email'] ?? '-' }})</dd>
+                        @endif
+                    </dl>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-auto pt-2">
+                        <a href="{{ route('dropbox.connect') }}" class="btn btn-primary d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-dropbox"></i>
+                            {{ !empty($isDropboxActive) ? 'Otorisasi Ulang Dropbox' : 'Hubungkan Dropbox' }}
+                        </a>
+                        @if(!empty($isDropboxActive))
+                            <form action="{{ route('dropbox.sync-local') }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-primary d-inline-flex align-items-center gap-2">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                    Sinkronkan Berkas Lokal
+                                </button>
+                            </form>
+                            <form action="{{ route('dropbox.disconnect') }}" method="POST" class="d-inline" onsubmit="return confirm('Putuskan koneksi Dropbox dari SIMAWA?')">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-danger d-inline-flex align-items-center gap-2">
+                                    <i class="bi bi-x-circle"></i>
+                                    Putuskan
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Sinkronisasi Cloud Storage: Google Drive -->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center flex-shrink-0 backup-icon">
+                            <i class="bi bi-google fs-4" aria-hidden="true"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                <h5 class="fw-bold mb-1">Sinkronisasi Cloud Google Drive</h5>
+                                @if(!empty($isDriveActive))
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Terhubung</span>
+                                @else
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Perlu Otorisasi</span>
+                                @endif
+                            </div>
+                            <p class="text-muted mb-0 small">Penyimpanan utama berkas sertifikat, LPJ, KTM, dan dokumen prestasi pada Google Drive.</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-auto pt-2">
+                        <a href="{{ route('google-drive.auth') }}" class="btn btn-success d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-google"></i>
+                            {{ !empty($isDriveActive) ? 'Otorisasi Ulang Google Drive' : 'Hubungkan Google Drive' }}
+                        </a>
+                        @if(!empty($isDriveActive))
+                            <form action="{{ route('google-drive.sync-local') }}" method="POST" class="d-inline">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-success d-inline-flex align-items-center gap-2">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                    Sinkronkan Berkas Lokal
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 

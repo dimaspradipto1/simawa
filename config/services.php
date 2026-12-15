@@ -22,6 +22,14 @@ return [
         'refreshToken' => env('GOOGLE_DRIVE_REFRESH_TOKEN'),
         'folder' => env('GOOGLE_DRIVE_FOLDER'),
     ],
+    'dropbox' => [
+        'client_id' => env('DROPBOX_CLIENT_ID'),
+        'client_secret' => env('DROPBOX_CLIENT_SECRET'),
+        'redirect_uri' => env('DROPBOX_REDIRECT_URI'),
+        'access_token' => env('DROPBOX_ACCESS_TOKEN'),
+        'refresh_token' => env('DROPBOX_REFRESH_TOKEN'),
+        'base_folder' => env('DROPBOX_BASE_FOLDER', '/SIMAWA'),
+    ],
 
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
